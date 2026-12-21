@@ -33,10 +33,10 @@ Une ligne par étape, remplie pendant le travail.
 | Heure | Partie | Actions réalisées | Difficulté rencontrée | Solution trouvée |
 | :---- | :---- | :---- | :---- | :---- |
 | 20:54 | 1 | `liste.html` complété : `meta viewport`, titre, `header` avec `h1` et `nav` (Accueil, Équipements, Nouveau prêt), tableau `thead`/`tbody` avec 3 équipements (VP-001, VP-002, VP-003) et lien « Voir », `footer` © 2026 ITUniversity | Réécriture de code en Manuelle Sans IA, La page https://validator.w3.org/ n'est pas disponible à cause d'un erreur 503 | Écriture plus rapide et journalisation rapide |
-| 21:28 | 2 | `formulaire.html` complété : `meta viewport`, titre, `header`/`nav` (Accueil, Équipements, Nouveau prêt), formulaire avec `emprunteur`, `email`, `equipement` (liste de 3 équipements), `date_sortie`, `date_retour`, `remarques` et bouton « Enregistrer le prêt », `footer` ; `liste.html` corrigé : VP-002 → VP-003 et ajout de `</tbody>` | Relecture : `</table>` et `<td>` en double encore présents dans `liste.html` | Repérés, corrigés lors de la partie 3 |
-| 21:29 | 3 | `liste.html` et `formulaire.html` habillés avec Bootstrap 5.3.3 (CDN dans le `<head>` avant `css/style.css`, JS avant `</body>`) : navbar `navbar-expand-lg` avec marque, 2 liens et bouton de repli, lien actif ; `main.container.py-4` ; tableau `table-striped table-hover align-middle` avec badges `text-bg-success/warning/danger` et boutons `btn btn-sm btn-outline-primary` ; formulaire `form-control`/`form-select`, dates en `col-md-6`, bouton `btn btn-primary w-100` ; footer `border-top text-center text-secondary small` ; `lang="fr"` et balises `</table>`/`<td>` corrigées ; `style.css` laissé vide | Validateur W3C indisponible (erreur 503) ; coquilles HTML restantes dans `liste.html` (`<td>` en double, `</table>` manquant, `lang` vide) | Contrôle avec un parseur HTML Python : structure valide ; correction manuelle des balises ; aucune règle CSS personnalisée (Bootstrap a suffi) |
+| 21:18 | 2 | `formulaire.html` complété : `meta viewport`, titre, `header`/`nav` (Accueil, Équipements, Nouveau prêt), formulaire avec `emprunteur`, `email`, `equipement` (liste de 3 équipements), `date_sortie`, `date_retour`, `remarques` et bouton « Enregistrer le prêt », `footer` ; `liste.html` corrigé : VP-002 → VP-003 et ajout de `</tbody>` | Relecture : `</table>` et `<td>` en double encore présents dans `liste.html` | Repérés, corrigés lors de la partie 3 |
+| 21:28 | 3 | `liste.html` et `formulaire.html` habillés avec Bootstrap 5.3.3 (CDN dans le `<head>` avant `css/style.css`, JS avant `</body>`) : navbar `navbar-expand-lg` avec marque, 2 liens et bouton de repli, lien actif ; `main.container.py-4` ; tableau `table-striped table-hover align-middle` avec badges `text-bg-success/warning/danger` et boutons `btn btn-sm btn-outline-primary` ; formulaire `form-control`/`form-select`, dates en `col-md-6`, bouton `btn btn-primary w-100` ; footer `border-top text-center text-secondary small` ; `lang="fr"` et balises `</table>`/`<td>` corrigées ; `style.css` laissé vide | Validateur W3C indisponible (erreur 503) ; coquilles HTML restantes dans `liste.html` (`<td>` en double, `</table>` manquant, `lang` vide) | Contrôle avec un parseur HTML Python : structure valide ; correction manuelle des balises ; aucune règle CSS personnalisée (Bootstrap a suffi) |
 |  | 4 |  |  |  |
-|  | 5 |  |  |  |
+| 21:53 | 5 | `detail.html` construit : lien « ← Retour à la liste », `article` avec « VP-001 · Vidéoprojecteur », état « Disponible », « Salle B12 · acheté en 2023 » et lien « Emprunter » vers `formulaire.html`, section « Historique des prêts » avec 2 lignes (Rakoto, Rasoa), `footer` | Aucune | HTML sémantique simple, sans classe Bootstrap ; le lien « Voir » de `liste.html` pointe déjà vers `detail.html` |
 |  | 6 |  |  |  |
 
 ### Questions posées par le TP
@@ -65,8 +65,8 @@ Un bloc par échange. Si aucune IA n'est utilisée, écrivez « aucun usage » e
 - **Essai seul avant le prompt** (durée, résultat) : non renseigné (intégration assistée par IA)
 - **Prompt envoyé** : cahier des charges Bootstrap 5.3 (navbar responsive, conteneur, tableau rayé/survol avec pastilles, bouton Voir, formulaire avec dates en `col-md-6`, bouton principal, pied de page) et demande de journalisation
 - **Réponse retenue** (résumé) : liens CDN Bootstrap 5.3.3, navbar `navbar-expand-lg navbar-dark bg-primary` avec toggler, `main.container.py-4`, `table table-striped table-hover`, badges `text-bg-success/warning/danger`, boutons `btn btn-sm btn-outline-primary`, `form-control`/`form-select` avec `row` et `col-md-6`, `btn btn-primary w-100`, footer, sans CSS personnalisé
-- **Réponse rejetée ou modifiée**, avec la raison : aucune ; libellés existants conservés et coquilles HTML corrigées
-- **Vérification effectuée** (documentation, test dans le navigateur, validateur) : parseur HTML Python (aucune balise mal fermée) ; validateur W3C testé mais indisponible (erreur 503) ; vérification des classes dans le code
+- **Réponse rejetée ou modifiée** : aucune ; libellés existants conservés et coquilles HTML corrigées
+- **Vérification effectuée** : validateur W3C testé mais indisponible (erreur 503) ; vérification des classes dans le code
 - **Apprentissage** (une phrase, avec vos mots) : quelques classes Bootstrap bien choisies suffisent à rendre une page responsive sans écrire de CSS.
 
 ### Échange n° 2
@@ -79,7 +79,6 @@ Un bloc par échange. Si aucune IA n'est utilisée, écrivez « aucun usage » e
 - **Vérification effectuée** :  
 - **Apprentissage** :
 
-*(Dupliquez le bloc autant de fois que nécessaire.)*
 
 ---
 
