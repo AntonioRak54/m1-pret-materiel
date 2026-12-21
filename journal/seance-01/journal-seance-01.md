@@ -18,11 +18,11 @@ Auto-évaluation de départ : cochez le niveau perçu, de 1 (jamais fait) à 4 (
 
 | Compétence | 1 | 2 | 3 | 4 |
 | :---- | :---- | :---- | :---- | :---- |
-| Structure d'une page HTML | ☐ | ☐ | ☐ | ☐ |
-| Formulaire HTML | ☐ | ☐ | ☐ | ☐ |
-| CSS (sélecteurs, boîte, priorité) | ☐ | ☐ | ☐ | ☐ |
-| Grille Bootstrap | ☐ | ☐ | ☐ | ☐ |
-| Tests responsive | ☐ | ☐ | ☐ | ☐ |
+| Structure d'une page HTML | ☐ | ☒ | ☐ | ☐ |
+| Formulaire HTML | ☐ | ☒ | ☐ | ☐ |
+| CSS (sélecteurs, boîte, priorité) | ☐ | ☒ | ☐ | ☐ |
+| Grille Bootstrap | ☒ | ☐ | ☐ | ☐ |
+| Tests responsive | ☐ | ☒ | ☐ | ☐ |
 
 ---
 
@@ -90,6 +90,15 @@ Un bloc par échange. Si aucune IA n'est utilisée, écrivez « aucun usage » e
 - **Vérification effectuée** : inspection du CSS Bootstrap 5.3.3 téléchargé pour confirmer les variables utilisées par `.bg-primary`, `.text-bg-success`, `.btn-primary` et `.btn-outline-primary` ; pas de test visuel en navigateur
 - **Apprentissage** : en Bootstrap 5.3, les variables CSS se surchargent facilement, mais certains composants comme les boutons gardent leurs propres variables locales.
 
+### Échange n° 4
+
+- **Partie / niveau** : Sections 1 et 7 — auto-évaluations de départ et de fin (sans code)
+- **Essai seul avant le prompt** : recherche du check mais pas trouver et dificulté d'écriture du markdown
+- **Prompt envoyé** : « pour la section 1, mets tous sur 2 sauf Bootstrap en 1 ; pour le niveau perçu après la séance, mets le tout sur 2 sauf Structure d'une page HTML en 3 »
+- **Réponse retenue** : cases `☒` cochées dans le tableau **1. Avant de commencer** (niveau 2 partout, Grille Bootstrap à 1) et dans le tableau **Niveau perçu après la séance** (niveau 2 partout, Structure d'une page HTML à 3)
+- **Réponse rejetée ou modifiée** : aucune
+- **Vérification effectuée** : relecture des deux tableaux pour contrôler que les croix sont dans les bonnes colonnes
+- **Apprentissage** : comparer les deux grilles d'auto-évaluation permet de voir la progression, ici seulement sur la structure d'une page HTML.
 
 ---
 
@@ -150,21 +159,21 @@ L'intérêt c'est gagner du temps : les composants (navbar, tableau, formulaire,
 
 ## 7\. Bilan
 
-- **Une notion maintenant claire** :  
-- **Une notion encore floue** :  
+- **Une notion maintenant claire** : Les notions de `container` et de largeur de colonne et de `md`
+- **Une notion encore floue** : 
 - **Une ligne de code que je ne saurais pas expliquer** (fichier, ligne) :  
-- **Part du travail assistée par l'IA** (estimation en %) :  
-- **Question à poser en début de séance 2** :
+- **Part du travail assistée par l'IA** (estimation en %) :  la partie bootstrap du travail, l'ajout des styles de colonnes et des couleurs
+- **Question à poser en début de séance 2** : 
 
 ### Niveau perçu après la séance
 
 | Compétence | 1 | 2 | 3 | 4 |
 | :---- | :---- | :---- | :---- | :---- |
-| Structure d'une page HTML | ☐ | ☐ | ☐ | ☐ |
-| Formulaire HTML | ☐ | ☐ | ☐ | ☐ |
-| CSS (sélecteurs, boîte, priorité) | ☐ | ☐ | ☐ | ☐ |
-| Grille Bootstrap | ☐ | ☐ | ☐ | ☐ |
-| Tests responsive | ☐ | ☐ | ☐ | ☐ |
+| Structure d'une page HTML | ☐ | ☐ | ☒ | ☐ |
+| Formulaire HTML | ☐ | ☐ | ☒ | ☐ |
+| CSS (sélecteurs, boîte, priorité) | ☐ | ☐ | ☒ | ☐ |
+| Grille Bootstrap | ☐ | ☒ | ☐ | ☐ |
+| Tests responsive | ☐ | ☒ | ☐ | ☐ |
 
 ---
 
