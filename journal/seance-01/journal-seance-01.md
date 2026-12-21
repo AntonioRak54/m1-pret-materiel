@@ -2,11 +2,11 @@
 
 |  |  |
 | :---- | :---- |
-| **Numéro ETU** |  |
-| **Nom et prénom** |  |
-| **Date** |  |
+| **Numéro ETU** | ETU005832 |
+| **Nom et prénom** | RAKOTOMALALA Niriantsoa Serge Antonio |
+| **Date** | 21/12/2026 |
 | **Durée réelle** |  |
-| **Dépôt public** |  |
+| **Dépôt public** | https://github.com/AntonioRak54/m1-pret-materiel.git |
 | **Chemin de ce journal** | `journal/seance-01/journal-seance-01.md` |
 | **Dernier commit** |  |
 
@@ -32,7 +32,7 @@ Une ligne par étape, remplie pendant le travail.
 
 | Heure | Partie | Actions réalisées | Difficulté rencontrée | Solution trouvée |
 | :---- | :---- | :---- | :---- | :---- |
-|  | 1 |  |  |  |
+| 20:54 | 1 | `liste.html` complété : `meta viewport`, titre, `header` avec `h1` et `nav` (Accueil, Équipements, Nouveau prêt), tableau `thead`/`tbody` avec 3 équipements (VP-001, VP-002, VP-003) et lien « Voir », `footer` © 2026 ITUniversity | Réécriture de code en Manuelle Sans IA |  |
 |  | 2 |  |  |  |
 |  | 3 |  |  |  |
 |  | 4 |  |  |  |
@@ -43,7 +43,7 @@ Une ligne par étape, remplie pendant le travail.
 
 **Partie 1 : à quoi sert `meta viewport` ? Pourquoi séparer `thead` et `tbody` ?**
 
-> Réponse :
+> Réponse : la meta viewport definit la taille de l'affichage d'une page web et des changements de taille liée au zoom de cette page; Le thead est le titre d'un tableau et le tbody est le contenu, la raison de la séparation c'est que la partie peut être confus si elle n'est pas séparer 
 
 **Partie 2 : quelle différence entre `id` et `name` ? Laquelle servira à PHP ?**
 
