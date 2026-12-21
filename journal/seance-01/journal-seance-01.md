@@ -37,7 +37,8 @@ Une ligne par étape, remplie pendant le travail.
 | 21:28 | 3 | `liste.html` et `formulaire.html` habillés avec Bootstrap 5.3.3 (CDN dans le `<head>` avant `css/style.css`, JS avant `</body>`) : navbar `navbar-expand-lg` avec marque, 2 liens et bouton de repli, lien actif ; `main.container.py-4` ; tableau `table-striped table-hover align-middle` avec badges `text-bg-success/warning/danger` et boutons `btn btn-sm btn-outline-primary` ; formulaire `form-control`/`form-select`, dates en `col-md-6`, bouton `btn btn-primary w-100` ; footer `border-top text-center text-secondary small` ; `lang="fr"` et balises `</table>`/`<td>` corrigées ; `style.css` laissé vide | Validateur W3C indisponible (erreur 503) ; coquilles HTML restantes dans `liste.html` (`<td>` en double, `</table>` manquant, `lang` vide) | Contrôle avec un parseur HTML Python : structure valide ; correction manuelle des balises ; aucune règle CSS personnalisée (Bootstrap a suffi) |
 |  | 4 |  |  |  |
 | 21:53 | 5 | `detail.html` construit : lien « ← Retour à la liste », `article` avec « VP-001 · Vidéoprojecteur », état « Disponible », « Salle B12 · acheté en 2023 » et lien « Emprunter » vers `formulaire.html`, section « Historique des prêts » avec 2 lignes (Rakoto, Rasoa), `footer` ; puis habillé avec Bootstrap 5.3.3 à 21:58 (navbar responsive, `card`, `badge`, bouton `btn-primary`, `list-group`) | Aucune | HTML sémantique simple puis classes Bootstrap réutilisées des autres pages ; le lien « Voir » de `liste.html` pointe déjà vers `detail.html` |
-|  | 6 |  |  |  |
+| 22:08 | 6 | Défi B réalisé : `css/style.css` redéfinit les variables Bootstrap (`--bs-primary: #222E76`, `--bs-primary-rgb`, `--bs-secondary`/`--bs-success: #76B729`, couleurs de liens) et les variables des boutons `.btn-primary` / `.btn-outline-primary` (survol et actif dans un bleu plus foncé) | `--bs-primary` seul ne change pas les boutons Bootstrap 5.3, qui utilisent des variables locales `--bs-btn-*` avec des couleurs fixes | Surcharge des variables `--bs-btn-*` des boutons en plus de `:root`, dans `style.css` chargé après Bootstrap |
+
 
 ### Questions posées par le TP
 
@@ -79,6 +80,16 @@ Un bloc par échange. Si aucune IA n'est utilisée, écrivez « aucun usage » e
 - **Vérification effectuée** : parseur HTML Python (structure valide) ; contrôle des classes Bootstrap dans le code ; validateur W3C indisponible (erreur 503)
 - **Apprentissage** : réutiliser les mêmes composants Bootstrap que sur les autres pages garde un rendu cohérent sans écrire de CSS personnalisé.
 
+### Échange n° 3
+
+- **Partie / niveau** : Défi B · Niveau 3 — Charte ITU (variables CSS Bootstrap)
+- **Essai seul avant le prompt** : creation de style.css et recuperation de chaque variable
+- **Prompt envoyé** : « on va faire avec B » (choix du défi B : bleu `#222E76`, vert `#76B729` via les variables CSS)
+- **Réponse retenue** : variables `--bs-primary`, `--bs-primary-rgb`, `--bs-secondary`, `--bs-success`, `--bs-link-*` dans `:root`, puis surcharge des variables `--bs-btn-*` de `.btn-primary` et `.btn-outline-primary` dans `css/style.css`
+- **Réponse rejetée ou modifiée** : la surcharge de `--bs-primary` seule a été écartée car insuffisante pour les boutons ; ajout des variables `--bs-btn-*` et des teintes de survol/actif assombries
+- **Vérification effectuée** : inspection du CSS Bootstrap 5.3.3 téléchargé pour confirmer les variables utilisées par `.bg-primary`, `.text-bg-success`, `.btn-primary` et `.btn-outline-primary` ; pas de test visuel en navigateur
+- **Apprentissage** : en Bootstrap 5.3, les variables CSS se surchargent facilement, mais certains composants comme les boutons gardent leurs propres variables locales.
+
 
 ---
 
@@ -93,10 +104,10 @@ Un bloc par échange. Si aucune IA n'est utilisée, écrivez « aucun usage » e
 
 ## 5\. Défi de niveau 3 (si réalisé)
 
-- **Défi choisi** (A, B, C ou D) :  
-- **Démarche suivie** :  
-- **Résultat** (captures dans `journal/seance-01/captures/`) :  
-- **Limites constatées** :
+- **Défi choisi** (A, B, C ou D) : B — Charte ITU
+- **Démarche suivie** : dans Bootstrap 5.3.3, `.bg-primary` et `.text-bg-*` lisent `--bs-primary-rgb` / `--bs-success-rgb`, mais `.btn-primary` et `.btn-outline-primary` définissent leurs propres variables `--bs-btn-*` avec des valeurs fixes. Dans `css/style.css` (chargé après le CDN Bootstrap), définition de `--bs-primary: #222E76` et `--bs-primary-rgb: 34, 46, 118`, de `--bs-secondary` et `--bs-success` à `#76B729` (`118, 183, 41`), des couleurs de liens, puis surcharge des variables `--bs-btn-*` de `.btn-primary` et `.btn-outline-primary`. Les teintes de survol et d'actif sont assombries (`#1B255E`, `#182152`) pour garder un contraste lisible avec le texte blanc.
+- **Résultat** (captures dans `journal/seance-01/captures/`) : navbar en bleu ITU, boutons principaux et boutons « Voir » en bleu ITU, badge « Disponible » en vert ITU, liens en bleu ITU ; pas de capture dédiée réalisée.
+- **Limites constatées** : les teintes de survol et d'actif doivent être saisies à la main (Bootstrap ne les calcule pas à partir de `--bs-primary`) ; il faut charger `style.css` après le CDN Bootstrap ; les autres variantes (info, warning, danger) gardent les couleurs Bootstrap.
 
 Pour le défi C (Tailwind), complétez la comparaison :
 
@@ -113,17 +124,27 @@ Pour le défi C (Tailwind), complétez la comparaison :
 
 **1\. Quatre balises sémantiques de structure et leur rôle**
 
-> `<head>`: 
+`<header>` sert d'en-tête à la page (titre, navigation), `<nav>` regroupe les liens de navigation, `<main>` contient le contenu principal de la page, et `<footer>` sert de pied de page (mentions, copyright). Ça aide à comprendre la page et aussi les lecteurs d'écran.
 
 **2\. Pourquoi associer `label` et champ avec `for` et `id` ?**
 
+Parce que ça relie le texte du label au champ qui a le même `id` (le `for` du label = l'id du champ). Comme ça quand on clique sur le label le champ est activé, et les lecteurs d'écran annoncent le bon nom du champ.
+
 **3\. Effet de `col-md-6` à 500 px, puis à 900 px**
+
+À 500 px, on est en dessous du breakpoint `md` (768 px), donc la colonne prend toute la largeur (100 %) et les champs sont l'un en dessous de l'autre. À 900 px, on est au-dessus de `md`, donc `col-md-6` prend 6 colonnes sur 12, soit 50 % de largeur : deux champs peuvent être côte à côte.
 
 **4\. Différence entre `container` et `container-fluid`**
 
+`container` a une largeur maximale qui change selon la taille de l'écran et il est centré avec des marges à gauche et à droite. `container-fluid` prend toute la largeur disponible (100 %) sur tous les écrans, avec juste un petit padding intérieur.
+
 **5\. Priorité entre `style.css` et Bootstrap pour une même propriété**
 
+Si les deux règles ont la même spécificité, c'est celle qui est chargée en dernier qui gagne. Comme `style.css` est mis après le lien Bootstrap dans le `<head>`, c'est `style.css` qui l'emporte. Mais si la règle Bootstrap est plus spécifique ou utilise `!important`, elle peut passer devant.
+
 **6\. Intérêt et coût d'un framework CSS**
+
+L'intérêt c'est gagner du temps : les composants (navbar, tableau, formulaire, boutons) sont déjà prêts, responsives et cohérents, et on écrit beaucoup moins de CSS. Le coût c'est qu'il faut apprendre pleins de classes, le HTML devient chargé avec beaucoup de classes, ça ajoute un fichier lourd à charger, et on est moins libre parce qu'il faut souvent surcharger les styles du framework.
 
 ---
 
