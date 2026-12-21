@@ -32,9 +32,9 @@ Une ligne par étape, remplie pendant le travail.
 
 | Heure | Partie | Actions réalisées | Difficulté rencontrée | Solution trouvée |
 | :---- | :---- | :---- | :---- | :---- |
-| 20:54 | 1 | `liste.html` complété : `meta viewport`, titre, `header` avec `h1` et `nav` (Accueil, Équipements, Nouveau prêt), tableau `thead`/`tbody` avec 3 équipements (VP-001, VP-002, VP-003) et lien « Voir », `footer` © 2026 ITUniversity | Réécriture de code en Manuelle Sans IA |  |
-|  | 2 |  |  |  |
-|  | 3 |  |  |  |
+| 20:54 | 1 | `liste.html` complété : `meta viewport`, titre, `header` avec `h1` et `nav` (Accueil, Équipements, Nouveau prêt), tableau `thead`/`tbody` avec 3 équipements (VP-001, VP-002, VP-003) et lien « Voir », `footer` © 2026 ITUniversity | Réécriture de code en Manuelle Sans IA, La page https://validator.w3.org/ n'est pas disponible à cause d'un erreur 503 | Écriture plus rapide et journalisation rapide |
+| 21:28 | 2 | `formulaire.html` complété : `meta viewport`, titre, `header`/`nav` (Accueil, Équipements, Nouveau prêt), formulaire avec `emprunteur`, `email`, `equipement` (liste de 3 équipements), `date_sortie`, `date_retour`, `remarques` et bouton « Enregistrer le prêt », `footer` ; `liste.html` corrigé : VP-002 → VP-003 et ajout de `</tbody>` | Relecture : `</table>` et `<td>` en double encore présents dans `liste.html` | Repérés, corrigés lors de la partie 3 |
+| 21:29 | 3 | `liste.html` et `formulaire.html` habillés avec Bootstrap 5.3.3 (CDN dans le `<head>` avant `css/style.css`, JS avant `</body>`) : navbar `navbar-expand-lg` avec marque, 2 liens et bouton de repli, lien actif ; `main.container.py-4` ; tableau `table-striped table-hover align-middle` avec badges `text-bg-success/warning/danger` et boutons `btn btn-sm btn-outline-primary` ; formulaire `form-control`/`form-select`, dates en `col-md-6`, bouton `btn btn-primary w-100` ; footer `border-top text-center text-secondary small` ; `lang="fr"` et balises `</table>`/`<td>` corrigées ; `style.css` laissé vide | Validateur W3C indisponible (erreur 503) ; coquilles HTML restantes dans `liste.html` (`<td>` en double, `</table>` manquant, `lang` vide) | Contrôle avec un parseur HTML Python : structure valide ; correction manuelle des balises ; aucune règle CSS personnalisée (Bootstrap a suffi) |
 |  | 4 |  |  |  |
 |  | 5 |  |  |  |
 |  | 6 |  |  |  |
@@ -47,11 +47,11 @@ Une ligne par étape, remplie pendant le travail.
 
 **Partie 2 : quelle différence entre `id` et `name` ? Laquelle servira à PHP ?**
 
-> Réponse :
+> Réponse : Un id est un identifiant utilisable pour le donnée contenu dans la balide tandis que name c'est un point d'encrage ou un point de repèrage d'un changement de style
 
 **Partie 4 : à quelle largeur la navigation se replie-t-elle ? Quelle classe commande ce seuil ?**
 
-> Réponse :
+> Réponse : sous 992 px (breakpoint `lg` de Bootstrap), la barre se replie et le bouton hamburger apparaît ; la classe `navbar-expand-lg` commande ce seuil.
 
 ---
 
@@ -61,13 +61,13 @@ Un bloc par échange. Si aucune IA n'est utilisée, écrivez « aucun usage » e
 
 ### Échange n° 1
 
-- **Partie / niveau** :  
-- **Essai seul avant le prompt** (durée, résultat) :  
-- **Prompt envoyé** :  
-- **Réponse retenue** (résumé) :  
-- **Réponse rejetée ou modifiée**, avec la raison :  
-- **Vérification effectuée** (documentation, test dans le navigateur, validateur) :  
-- **Apprentissage** (une phrase, avec vos mots) :
+- **Partie / niveau** : Partie 3 · Niveau 2 (semi-guidé) — Bootstrap 5.3
+- **Essai seul avant le prompt** (durée, résultat) : non renseigné (intégration assistée par IA)
+- **Prompt envoyé** : cahier des charges Bootstrap 5.3 (navbar responsive, conteneur, tableau rayé/survol avec pastilles, bouton Voir, formulaire avec dates en `col-md-6`, bouton principal, pied de page) et demande de journalisation
+- **Réponse retenue** (résumé) : liens CDN Bootstrap 5.3.3, navbar `navbar-expand-lg navbar-dark bg-primary` avec toggler, `main.container.py-4`, `table table-striped table-hover`, badges `text-bg-success/warning/danger`, boutons `btn btn-sm btn-outline-primary`, `form-control`/`form-select` avec `row` et `col-md-6`, `btn btn-primary w-100`, footer, sans CSS personnalisé
+- **Réponse rejetée ou modifiée**, avec la raison : aucune ; libellés existants conservés et coquilles HTML corrigées
+- **Vérification effectuée** (documentation, test dans le navigateur, validateur) : parseur HTML Python (aucune balise mal fermée) ; validateur W3C testé mais indisponible (erreur 503) ; vérification des classes dans le code
+- **Apprentissage** (une phrase, avec vos mots) : quelques classes Bootstrap bien choisies suffisent à rendre une page responsive sans écrire de CSS.
 
 ### Échange n° 2
 
@@ -87,7 +87,8 @@ Un bloc par échange. Si aucune IA n'est utilisée, écrivez « aucun usage » e
 
 | Symptôme ou message | Cause trouvée | Correction | Comment l'éviter |
 | :---- | :---- | :---- | :---- |
-|  |  |  |  |
+| `<td>` en double et `</table>` manquant dans `liste.html` | Balises recopiées trop vite lors de l'ajout des lignes | Suppression du `<td>` en double, ajout de `</table>`, passage en `lang="fr"` | Relire chaque ligne du tableau et fermer chaque balise ouverte |
+| Validateur W3C indisponible (HTTP 503) | Service momentanément en erreur | Contrôle local avec un parseur HTML Python | Réessayer plus tard et garder un contrôle local |
 
 ---
 
