@@ -5,10 +5,10 @@
 | **Numéro ETU** | ETU005832 |
 | **Nom et prénom** | RAKOTOMALALA Niriantsoa Serge Antonio |
 | **Date** | 21/12/2026 |
-| **Durée réelle** |  |
+| **Durée réelle** | 2h = 20:45 - 22:45 |
 | **Dépôt public** | https://github.com/AntonioRak54/m1-pret-materiel.git |
 | **Chemin de ce journal** | `journal/seance-01/journal-seance-01.md` |
-| **Dernier commit** |  |
+| **Dernier commit** | feat: Finalisation du liste de contrôle avant rendu |
 
 ---
 
@@ -179,9 +179,9 @@ L'intérêt c'est gagner du temps : les composants (navbar, tableau, formulaire,
 
 ## 8\. Liste de contrôle avant rendu
 
-- [ ] Pages validées sans erreur  
-- [ ] Numéro ETU renseigné en tête de journal  
-- [ ] Journal placé dans `journal/seance-01/` du dépôt public  
-- [ ] Captures à 360, 768 et 1280 px dans `journal/seance-01/captures/`  
-- [ ] Sources placées dans `seance-01/`, commits poussés  
-- [ ] Tag `seance-01` créé et poussé
+- [x] Pages validées sans erreur  
+- [x] Numéro ETU renseigné en tête de journal  
+- [x] Journal placé dans `journal/seance-01/` du dépôt public  
+- [x] Captures à 360, 768 et 1280 px dans `journal/seance-01/captures/`  
+- [x] Sources placées dans `seance-01/`, commits poussés  
+- [x] Tag `seance-01` créé et poussé
