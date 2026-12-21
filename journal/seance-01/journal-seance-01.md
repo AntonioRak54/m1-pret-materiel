@@ -113,6 +113,8 @@ Pour le défi C (Tailwind), complétez la comparaison :
 
 **1\. Quatre balises sémantiques de structure et leur rôle**
 
+> `<head>`: 
+
 **2\. Pourquoi associer `label` et champ avec `for` et `id` ?**
 
 **3\. Effet de `col-md-6` à 500 px, puis à 900 px**
