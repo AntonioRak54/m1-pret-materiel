@@ -268,5 +268,5 @@ Pour transformer l'envoi en une redirection vers une page en GET : si l'utilisat
 - [x] Numéro ETU renseigné en tête de journal  
 - [x] Journal placé dans `journal/seance-02/` du dépôt public  
 - [x] Captures dans `journal/seance-02/capture/`  
-- [ ] Sources placées dans `seance-02/`, fichier `.sqlite` non versionné, commits poussés  
-- [ ] Tag `seance-02` créé et poussé
+- [x] Sources placées dans `seance-02/`, fichier `.sqlite` non versionné, commits poussés  
+- [x] Tag `seance-02` créé et poussé
