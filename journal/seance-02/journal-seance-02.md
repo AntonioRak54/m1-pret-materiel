@@ -8,7 +8,7 @@
 | **Durée réelle** | 2 h |
 | **Dépôt public** | https://github.com/AntonioRak54/m1-pret-materiel.git |
 | **Chemin de ce journal** | `journal/seance-02/journal-seance-02.md` |
-| **Dernier commit** |  |
+| **Dernier commit** | Ajout des competences Apres seance |
 | **Système et version de PHP** | Manjaro Linux — PHP 8.5.12 (extension `pdo_sqlite` activée via `/etc/php/conf.d/20-sqlite.ini`) |
 
 ---
