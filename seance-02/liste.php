@@ -1,3 +1,15 @@
+<?php
+require __DIR__ . '/inc/db.php';
+
+$pdo = connecter();
+$equipements = $pdo->query('SELECT * FROM equipements ORDER BY reference')->fetchAll();
+
+$badges = [
+    'Disponible' => 'text-bg-success',
+    'Prêté'      => 'text-bg-warning',
+    'En panne'   => 'text-bg-danger',
+];
+?>
 <!DOCTYPE html>
 <html lang="fr">
   <head>
@@ -11,17 +23,17 @@
     <header>
       <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
         <div class="container">
-          <a class="navbar-brand" href="index.html">Prêt de matériel</a>
+          <a class="navbar-brand" href="index.php">Prêt de matériel</a>
           <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navPrincipale" aria-controls="navPrincipale" aria-expanded="false" aria-label="Afficher la navigation">
             <span class="navbar-toggler-icon"></span>
           </button>
           <div class="collapse navbar-collapse" id="navPrincipale">
             <ul class="navbar-nav ms-auto">
               <li class="nav-item">
-                <a class="nav-link active" aria-current="page" href="liste.html">Équipements</a>
+                <a class="nav-link active" aria-current="page" href="liste.php">Équipements</a>
               </li>
               <li class="nav-item">
-                <a class="nav-link" href="formulaire.html">Nouveau prêt</a>
+                <a class="nav-link" href="formulaire.php">Nouveau prêt</a>
               </li>
             </ul>
           </div>
@@ -31,38 +43,37 @@
 
     <main class="container py-4">
       <h2 class="mb-4">Équipements</h2>
-      <div class="table-responsive">
-        <table class="table table-striped table-hover align-middle">
-          <thead class="table-light">
-            <tr>
-              <th>Référence</th>
-              <th>Désignation</th>
-              <th>État</th>
-              <th>Action</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>VP-001</td>
-              <td>Vidéoprojecteur</td>
-              <td><span class="badge text-bg-success">Disponible</span></td>
-              <td><a href="detail.html" class="btn btn-sm btn-outline-primary">Voir</a></td>
-            </tr>
-            <tr>
-              <td>VP-002</td>
-              <td>Appareil photo</td>
-              <td><span class="badge text-bg-warning">Prêté</span></td>
-              <td><a href="detail.html" class="btn btn-sm btn-outline-primary">Voir</a></td>
-            </tr>
-            <tr>
-              <td>VP-003</td>
-              <td>Ordinateur</td>
-              <td><span class="badge text-bg-danger">En panne</span></td>
-              <td><a href="detail.html" class="btn btn-sm btn-outline-primary">Voir</a></td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+
+      <?php if (empty($equipements)): ?>
+        <div class="alert alert-info">Aucun équipement</div>
+      <?php else: ?>
+        <div class="table-responsive">
+          <table class="table table-striped table-hover align-middle">
+            <thead class="table-light">
+              <tr>
+                <th>Référence</th>
+                <th>Désignation</th>
+                <th>État</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <?php foreach ($equipements as $eq): ?>
+                <tr>
+                  <td><?= e($eq['reference']) ?></td>
+                  <td><?= e($eq['designation']) ?></td>
+                  <td>
+                    <span class="badge <?= $badges[$eq['etat']] ?? 'text-bg-secondary' ?>"><?= e($eq['etat']) ?></span>
+                  </td>
+                  <td>
+                    <a class="btn btn-sm btn-outline-primary" href="detail.php?id=<?= (int) $eq['id'] ?>">Voir</a>
+                  </td>
+                </tr>
+              <?php endforeach; ?>
+            </tbody>
+          </table>
+        </div>
+      <?php endif; ?>
     </main>
 
     <footer class="border-top mt-5 py-3 text-center text-secondary small">
