@@ -19,11 +19,11 @@ Auto-évaluation de départ : cochez le niveau perçu, de 1 (jamais fait) à 4 (
 
 | Compétence | 1 | 2 | 3 | 4 |
 | :---- | :---- | :---- | :---- | :---- |
-| Écrire du SQL (CREATE, INSERT, SELECT) | ☐ | ☐ | ☐ | ☐ |
-| Connexion et requêtes avec PDO | ☐ | ☐ | ☐ | ☐ |
-| Requêtes préparées | ☐ | ☐ | ☐ | ☐ |
-| Traitement d'un formulaire POST | ☐ | ☐ | ☐ | ☐ |
-| Échappement et failles XSS | ☐ | ☐ | ☐ | ☐ |
+| Écrire du SQL (CREATE, INSERT, SELECT) | ☐ | ☐ | ☒ | ☐ |
+| Connexion et requêtes avec PDO | ☐ | ☐ | ☒ | ☐ |
+| Requêtes préparées | ☐ | ☐ | ☒ | ☐ |
+| Traitement d'un formulaire POST | ☐ | ☐ | ☒ | ☐ |
+| Échappement et failles XSS | ☒ | ☐ | ☐ | ☐ |
 
 ---
 
@@ -37,7 +37,7 @@ Auto-évaluation de départ : cochez le niveau perçu, de 1 (jamais fait) à 4 (
 | 21:15 | 4 | `detail.php` : identifiant reçu en GET et validé, requêtes préparées pour l'équipement et son historique trié par date décroissante, date de retour effective affichée, erreur 404 si identifiant invalide ou inexistant, bouton « Emprunter » seulement si l'équipement est disponible avec présélection | Aucune | `filter_var` avec `FILTER_VALIDATE_INT` et `min_range` puis `http_response_code(404)` ; `ORDER BY date_sortie DESC, id DESC` |
 | 21:29 | 5 | `inc/header.php` et `inc/footer.php` créés avec titre `$titrePage` et lien actif `$pageActive` variables ; `index.php`, `liste.php`, `detail.php` et `formulaire.php` utilisent `require` pour ces deux fichiers | Éviter de casser la navigation et le rendu Bootstrap en factorisant | Variables définies avant chaque `require`, includes placés aux mêmes endroits que l'ancien code dupliqué ; comptage des lignes identiques noté dans les questions |
 | 21:37 | 6 | Expérience A : recherche `q` sur la désignation dans `liste.php` d'abord construite par concaténation, testée avec `' OR '1'='1`, puis corrigée en requête préparée. Expérience B : nom d'emprunteur affiché sans `e()` dans `detail.php` avec `<script>alert('XSS')</script>`, puis échappement remis ; base réinitialisée après les essais | Comprendre pourquoi la requête préparée ne protège pas l'affichage HTML | Requête préparée pour le SQL et `e()` (`htmlspecialchars`) pour tout affichage ; résultats détaillés en section 4 |
-| 22:31 | 7 | Défi B réalisé : recherche complète dans `liste.php` sur la désignation (`q`) et l'état (`etat`), combinables, avec requête préparée et paramètres nommés | Aucune | Construction dynamique du `WHERE` avec `LIKE :q` et `etat = :etat`, état validé contre une liste blanche de trois valeurs |
+| 21:45 | 7 | Défi B réalisé : recherche complète dans `liste.php` sur la désignation (`q`) et l'état (`etat`), combinables, avec requête préparée et paramètres nommés | Aucune | Construction dynamique du `WHERE` avec `LIKE :q` et `etat = :etat`, état validé contre une liste blanche de trois valeurs |
 
 ### Questions posées par le TP
 
@@ -254,11 +254,11 @@ Pour transformer l'envoi en une redirection vers une page en GET : si l'utilisat
 
 | Compétence | 1 | 2 | 3 | 4 |
 | :---- | :---- | :---- | :---- | :---- |
-| Écrire du SQL (CREATE, INSERT, SELECT) | ☐ | ☐ | ☐ | ☐ |
-| Connexion et requêtes avec PDO | ☐ | ☐ | ☐ | ☐ |
-| Requêtes préparées | ☐ | ☐ | ☐ | ☐ |
-| Traitement d'un formulaire POST | ☐ | ☐ | ☐ | ☐ |
-| Échappement et failles XSS | ☐ | ☐ | ☐ | ☐ |
+| Écrire du SQL (CREATE, INSERT, SELECT) | ☐ | ☐ | ☒ | ☐ |
+| Connexion et requêtes avec PDO | ☐ | ☐ | ☒ | ☐ |
+| Requêtes préparées | ☐ | ☐ | ☒ | ☐ |
+| Traitement d'un formulaire POST | ☐ | ☐ | ☒ | ☐ |
+| Échappement et failles XSS | ☐ | ☒ | ☐ | ☐ |
 
 ---
 
