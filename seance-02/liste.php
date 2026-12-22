@@ -2,7 +2,10 @@
 require __DIR__ . '/inc/db.php';
 
 $pdo = connecter();
-$equipements = $pdo->query('SELECT * FROM equipements ORDER BY reference')->fetchAll();
+$q = trim($_GET['q'] ?? '');
+$requete = $pdo->prepare('SELECT * FROM equipements WHERE designation LIKE :q ORDER BY reference');
+$requete->execute([':q' => '%' . $q . '%']);
+$equipements = $requete->fetchAll();
 
 $badges = [
     'Disponible' => 'text-bg-success',
@@ -17,6 +20,16 @@ require __DIR__ . '/inc/header.php';
 
     <main class="container py-4">
       <h2 class="mb-4">Équipements</h2>
+
+      <form action="liste.php" method="get" class="row g-2 mb-4">
+        <div class="col-md-8">
+          <label for="q" class="form-label">Rechercher une désignation</label>
+          <input type="search" class="form-control" id="q" name="q" value="<?= e($q) ?>">
+        </div>
+        <div class="col-md-4 d-flex align-items-end">
+          <button type="submit" class="btn btn-primary w-100">Rechercher</button>
+        </div>
+      </form>
 
       <?php if (empty($equipements)): ?>
         <div class="alert alert-info">Aucun équipement</div>
