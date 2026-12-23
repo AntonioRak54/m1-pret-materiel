@@ -41,7 +41,9 @@ Notez aussi, en trois lignes, les trois défauts de la séance 2 que vous avez r
 | :---- | :---- | :---- | :---- | :---- |
 | 21:52 | Mise en place | `seance-02/` copié en `seance-03/` sans modifier la séance 2 ; arborescence créée (`public/index.php`, `src/`, `templates/`, `data/`, `.gitignore`, `schema.sql`, `init.php`) | `seance-03/` existait déjà vide, la copie a d'abord créé `seance-03/seance-02/` | Contenu remonté à la racine de `seance-03/` puis dossier imbriqué supprimé |
 | 21:55 | 1 | `public/index.php` créé avec le script d'observation ; serveur lancé avec `php -S 127.0.0.1:8000 -t seance-03/public` ; testé `/`, `/equipements`, `/equipements/3?q=cam`, `/n-importe-quoi` ; `chemin_courant()` complété dans `src/helpers.php` (`parse_url` + `rtrim`) ; `src/config.php` (`RACINE`, `DB_FILE`, `NOM_APPLICATION`) et `src/db.php` (connexion PDO unique via variable `static`) | Aucune | `parse_url` isole le chemin, `rtrim($chemin, '/')` retire la barre finale sauf pour `/` ; `static $pdo` garde une seule connexion par requête (vérifié : deux appels à `connecter()` renvoient la même instance) |
-|  | 2 |  |  |  |
+| 22:15 | 2.1 | `src/routes.php` complété : motifs `#^/equipements/(\d+)$#` et `#^/prets/(\d+)/retour$#` ; testé `/equipements/3` (capture `3`), `/equipements/abc` (aucune route), `/prets/12/retour` (capture `12`) | Comprendre le rôle du `+` dans `(\d+)` | `\d` capture un chiffre, `\d+` en capture un ou plusieurs |
+| 22:20 | 2.2 | `src/router.php` complété : `preg_match` pour parcourir les routes, `intval` sur les paramètres capturés, `erreur(405, ...)` si le chemin existe pour une autre méthode, `erreur(404, ...)` sinon | `POST /equipements` affichait à la fois 405 et 404 car `erreur()` ne stoppait pas le script | Ajout de `exit;` dans `erreur()` après l'affichage ; `php -l` OK |
+| 22:34 | 2.3 | `src/actions.php` créé avec les actions provisoires ; `public/index.php` inclut `config.php`, `db.php`, `helpers.php`, `actions.php`, `router.php`, charge `routes.php` et appelle `repartir($_SERVER['REQUEST_METHOD'], chemin_courant(), $routes)` | Aucune | Tests `curl` : `/` → `action_accueil`, `/equipements` → `action_liste`, `/equipements/3` → `action_detail : 3`, `/equipements/abc` → 404, `/prets/nouveau` → `action_formulaire`, `POST /equipements` → 405 seul, `POST /prets/12/retour` → `action_retour : 12` |
 |  | 3 |  |  |  |
 |  | 4 |  |  |  |
 |  | 5 |  |  |  |
@@ -60,7 +62,7 @@ Notez aussi, en trois lignes, les trois défauts de la séance 2 que vous avez r
 
 **Partie 2 : que signifie l'opérateur `...` dans `$action(...)` ? Pourquoi distinguer 404 et 405 ? Quel est l'intérêt de convertir les paramètres en entiers à cet endroit ?**
 
-> Réponse :
+> Réponse : l'opérateur `...` (splat) déploie un tableau en arguments séparés : `$action(...array_map('intval', $trouve))` appelle la fonction avec chaque paramètre capturé converti en entier (par exemple `action_detail(3)`). On distingue 404 et 405 pour être exact : 404 signifie que le chemin demandé n'existe pas, 405 que le chemin existe mais pas avec cette méthode HTTP (par exemple `POST /equipements` alors que seule `GET` est prévue). Convertir les paramètres en entiers à cet endroit garantit que les identifiants capturés par l'expression régulière sont bien des nombres avant d'arriver dans les actions (et évite les chaînes inattendues).
 
 **Partie 3 : combien de fichiers PHP sont accessibles directement depuis le navigateur ? Que contenait chaque ancienne page que vous avez désormais écrit une seule fois ?**
 
@@ -121,16 +123,6 @@ Un bloc par échange. Si aucune IA n'est utilisée, écrivez « aucun usage » e
 - **Vérification effectuée (documentation, test, relecture du code)** : `php -l` sur `routes.php`, test de `/equipements/3` (capture `3`), `/equipements/abc` (aucune route) et `/prets/12/retour` (capture `12`)
 - **Apprentissage (une phrase, avec vos mots)** : le `+` change le sens du motif : `\d` seul n'accepte qu'un chiffre unique, tandis que `\d+` accepte un ou plusieurs chiffres, ce qui explique pourquoi `/equipements/3` correspond et pourquoi les identifiants à plusieurs chiffres sont aussi gérés.
 
-### Échange n° 2
-
-- **Partie / niveau** :  
-- **Essai seul avant le prompt (durée, résultat)** :  
-- **Prompt envoyé** :  
-- **Réponse retenue (résumé)** :  
-- **Réponse rejetée ou modifiée, avec la raison** :  
-- **Vérification effectuée (documentation, test, relecture du code)** :  
-- **Apprentissage (une phrase, avec vos mots)** :
-
 *(Dupliquez le bloc autant de fois que nécessaire.)*
 
 ---
@@ -141,7 +133,7 @@ Message d'erreur copié exactement, avec le fichier et la ligne indiqués.
 
 | Message d'erreur exact | Cause trouvée | Correction | Comment l'éviter |
 | :---- | :---- | :---- | :---- |
-|  |  |  |  |
+| `405 : Méthode non autorisée pour cette adresse.404 : Page introuvable.` (double affichage sur `POST /equipements`) | `erreur()` affichait le message mais ne quittait pas la fonction, donc `repartir()` continuait vers l'erreur 404 | Ajout de `exit;` dans `erreur()` après l'affichage | Toujours arrêter le script après l'envoi d'une réponse d'erreur |
 
 ---
 
