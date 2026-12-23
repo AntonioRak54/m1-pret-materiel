@@ -45,8 +45,8 @@ Notez aussi, en trois lignes, les trois défauts de la séance 2 que vous avez r
 | 22:20 | 2.2 | `src/router.php` complété : `preg_match` pour parcourir les routes, `intval` sur les paramètres capturés, `erreur(405, ...)` si le chemin existe pour une autre méthode, `erreur(404, ...)` sinon | `POST /equipements` affichait à la fois 405 et 404 car `erreur()` ne stoppait pas le script | Ajout de `exit;` dans `erreur()` après l'affichage ; `php -l` OK |
 | 22:34 | 2.3 | `src/actions.php` créé avec les actions provisoires ; `public/index.php` inclut `config.php`, `db.php`, `helpers.php`, `actions.php`, `router.php`, charge `routes.php` et appelle `repartir($_SERVER['REQUEST_METHOD'], chemin_courant(), $routes)` | Aucune | Tests `curl` : `/` → `action_accueil`, `/equipements` → `action_liste`, `/equipements/3` → `action_detail : 3`, `/equipements/abc` → 404, `/prets/nouveau` → `action_formulaire`, `POST /equipements` → 405 seul, `POST /prets/12/retour` → `action_retour : 12` |
 | 23:02 | 3 | Migration complète vers l'architecture : `src/helpers.php` (`e`, `classe_etat`, `url`, `vue` avec `extract`/`ob_start`/`ob_get_clean`, `rediriger` 303, `erreur`, `chemin_courant`) ; `src/actions.php` avec les 6 actions (liste filtrée préparée, détail + historique, formulaire GET/POST validé, transaction prêt, retour par transaction) ; `templates/layout.php`, `accueil.php`, `liste.php`, `detail.php`, `formulaire.php`, `erreur.php` ; `init.php` branché sur `src/config.php` et `src/db.php` ; CSS déplacé dans `public/css/style.css` ; anciens fichiers (`index.php`, `liste.php`, `detail.php`, `formulaire.php`, `inc/`) supprimés de `seance-03/` | Aucun gabarit ne doit accéder à la base ni à `$_GET`/`$_POST`, et les liens doivent éviter `.php` | Toute la logique et les lectures de superglobales restent dans `src/actions.php` ; les gabarits ne reçoivent que des variables préparées et tous les liens passent par `url()` ; bouton « Enregistrer le retour » en POST vers `/prets/{id}/retour` |
-| 23:14 | 4 | Tests du routeur avec `curl -i` après `php init.php` : les 9 requêtes du tableau exécutées ; base réinitialisée après les essais | Comportement attendu de `POST /prets/3/retour` sur un prêt déjà rendu (409) et de `POST /equipements` / `GET /prets/3/retour` (405 et non 404) | Aucun écart entre attendu et obtenu ; `erreur()` arrête bien le script, la route est reconnue par le motif puis la méthode est refusée (405) |
-|  | 5 |  |  |  |
+| 23:11 | 4 | Tests du routeur avec `curl -i` après `php init.php` : les 9 requêtes du tableau exécutées ; base réinitialisée après les essais | Comportement attendu de `POST /prets/3/retour` sur un prêt déjà rendu (409) et de `POST /equipements` / `GET /prets/3/retour` (405 et non 404) | Aucun écart entre attendu et obtenu ; `erreur()` arrête bien le script, la route est reconnue par le motif puis la méthode est refusée (405) |
+| 23:17 | 5 | Expérience : base déplacée temporairement dans `public/` et `DB_FILE` adapté ; `GET /pret.sqlite` → 200 (fichier SQLite brut) ; `GET /src/db.php`, `/templates/layout.php`, `/data/pret.sqlite` → 404 ; base remise dans `data/` et `DB_FILE` rétabli | Comprendre pourquoi un fichier hors de `public/` n'est pas servi | Le serveur intégré ne sert que ce qui est sous `public/` ; tout le reste passe par le routeur et renvoie 404. Base et configuration vérifiées restaurées (`data/pret.sqlite`, `DB_FILE = RACINE . '/data/pret.sqlite'`) |
 |  | 6 |  |  |  |
 
 ### Partie 1.1 · Observation de la requête
@@ -70,7 +70,7 @@ Notez aussi, en trois lignes, les trois défauts de la séance 2 que vous avez r
 
 **Partie 5 : quelle règle d'architecture déduisez-vous pour les fichiers de configuration, les mots de passe et les bases de données ?**
 
-> Réponse :
+> Réponse : seuls les fichiers publics (point d'entrée, CSS, images) doivent être placés dans `public/` ; les fichiers de configuration, mots de passe, clés, journaux et bases de données doivent rester en dehors de la racine web (dans `src/`, `data/`, etc.), idéalement avec des droits limités, car tout fichier sous `public/` peut être téléchargé directement par URL. La base ne doit être accessible que via le code PHP qui la lit, jamais exposée comme fichier statique.
 
 ---
 
@@ -92,10 +92,10 @@ Notez aussi, en trois lignes, les trois défauts de la séance 2 que vous avez r
 
 ## 4\. Expérience de la partie 5 : exposer la base
 
-- **Adresse testée et code obtenu pour `/pret.sqlite` avec la base dans `public/`** :  
-- **Codes obtenus pour `/src/db.php`, `/templates/layout.php`, `/data/pret.sqlite` avec la base remise dans `data/`** :  
-- **Explication du risque** :  
-- **Règle d'architecture retenue** :
+- **Adresse testée et code obtenu pour `/pret.sqlite` avec la base dans `public/`** : `GET /pret.sqlite` → **200**, le serveur renvoie directement le fichier SQLite (20 480 octets, en-tête `SQLite format 3`), donc le navigateur le télécharge ou l'affiche en binaire au lieu de passer par PHP.
+- **Codes obtenus pour `/src/db.php`, `/templates/layout.php`, `/data/pret.sqlite` avec la base remise dans `data/`** : les trois répondent **404** (page d'erreur du routeur), car ces chemins ne se trouvent pas dans `public/` et ne correspondent à aucune route.
+- **Explication du risque** : le serveur intégré sert directement tout fichier présent dans le dossier racine (`public/`). En plaçant la base dans `public/`, n'importe qui peut télécharger tout le contenu de la base (équipements, prêts, noms et e-mails des emprunteurs) par une simple URL. En gardant `src/`, `templates/`, `data/` hors de `public/`, ces fichiers ne sont pas exposés et seul `public/index.php` est exécuté.
+- **Règle d'architecture retenue** : seuls les fichiers destinés au navigateur (point d'entrée, CSS, images publiques) vont dans `public/` ; le code source, les gabarits, les fichiers de configuration (mots de passe, clés), les journaux et la base de données restent en dehors de la racine web, dans des dossiers non accessibles par URL.
 
 ---
 
@@ -133,7 +133,16 @@ Un bloc par échange. Si aucune IA n'est utilisée, écrivez « aucun usage » e
 - **Vérification effectuée (documentation, test, relecture du code)** : `curl -i` sur `POST /equipements` → 405, `GET /prets/3/retour` → 405, `GET /equipements/abc` → 404, `GET /equipements/999` → 404, second `POST /prets/3/retour` → 409 ; lecture de `src/router.php` pour confirmer l'ordre des contrôles
 - **Apprentissage (une phrase, avec vos mots)** : 404 et 405 ne veulent pas dire la même chose : le chemin peut exister dans la table des routes mais refuser la méthode utilisée, et c'est le rôle du routeur de distinguer les deux.
 
-*(Dupliquez le bloc autant de fois que nécessaire.)*
+### Échange n° 4
+
+- **Partie / niveau** : Partie 5 · Niveau 2 — expérience « exposer la base »
+- **Essai seul avant le prompt (durée, résultat)** : déplacement de `data/pret.sqlite` dans `public/` et adaptation de `DB_FILE`, puis question sur ce que le serveur allait réellement exposer
+- **Prompt envoyé** : demander une analyse du déplacement temporaire de la base de données dans `public/` et des risques que cela représente
+- **Réponse retenue (résumé)** : le serveur intégré sert directement tout fichier présent sous `public/` ; `GET /pret.sqlite` renvoie donc la base brute en 200, tandis que `GET /src/db.php`, `/templates/layout.php` et `/data/pret.sqlite` répondent 404 car ils sont hors de `public/` et passent par le routeur. Il faut ensuite remettre la base dans `data/` et rétablir `DB_FILE`
+- **Réponse rejetée ou modifiée, avec la raison** : aucune ; l'expérience a confirmé que seul un fichier placé dans `public/` est téléchargeable directement, ce qui justifie de garder la base hors de la racine web
+- **Vérification effectuée (documentation, test, relecture du code)** : `curl` sur `/pret.sqlite` (200, 20 480 octets, en-tête `SQLite format 3`), `/src/db.php`, `/templates/layout.php`, `/data/pret.sqlite` (404) ; contrôle final de `DB_FILE` et de l'emplacement `data/pret.sqlite`
+- **Apprentissage (une phrase, avec vos mots)** : déplacer temporairement un fichier sensible dans `public/` montre concrètement qu'il devient accessible par URL ; la base et la configuration doivent rester hors de la racine web.
+
 
 ---
 
