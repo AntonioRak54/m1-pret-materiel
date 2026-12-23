@@ -44,8 +44,8 @@ Notez aussi, en trois lignes, les trois défauts de la séance 2 que vous avez r
 | 22:15 | 2.1 | `src/routes.php` complété : motifs `#^/equipements/(\d+)$#` et `#^/prets/(\d+)/retour$#` ; testé `/equipements/3` (capture `3`), `/equipements/abc` (aucune route), `/prets/12/retour` (capture `12`) | Comprendre le rôle du `+` dans `(\d+)` | `\d` capture un chiffre, `\d+` en capture un ou plusieurs |
 | 22:20 | 2.2 | `src/router.php` complété : `preg_match` pour parcourir les routes, `intval` sur les paramètres capturés, `erreur(405, ...)` si le chemin existe pour une autre méthode, `erreur(404, ...)` sinon | `POST /equipements` affichait à la fois 405 et 404 car `erreur()` ne stoppait pas le script | Ajout de `exit;` dans `erreur()` après l'affichage ; `php -l` OK |
 | 22:34 | 2.3 | `src/actions.php` créé avec les actions provisoires ; `public/index.php` inclut `config.php`, `db.php`, `helpers.php`, `actions.php`, `router.php`, charge `routes.php` et appelle `repartir($_SERVER['REQUEST_METHOD'], chemin_courant(), $routes)` | Aucune | Tests `curl` : `/` → `action_accueil`, `/equipements` → `action_liste`, `/equipements/3` → `action_detail : 3`, `/equipements/abc` → 404, `/prets/nouveau` → `action_formulaire`, `POST /equipements` → 405 seul, `POST /prets/12/retour` → `action_retour : 12` |
-| 23:10 | 3 | Migration complète vers l'architecture : `src/helpers.php` (`e`, `classe_etat`, `url`, `vue` avec `extract`/`ob_start`/`ob_get_clean`, `rediriger` 303, `erreur`, `chemin_courant`) ; `src/actions.php` avec les 6 actions (liste filtrée préparée, détail + historique, formulaire GET/POST validé, transaction prêt, retour par transaction) ; `templates/layout.php`, `accueil.php`, `liste.php`, `detail.php`, `formulaire.php`, `erreur.php` ; `init.php` branché sur `src/config.php` et `src/db.php` ; CSS déplacé dans `public/css/style.css` ; anciens fichiers (`index.php`, `liste.php`, `detail.php`, `formulaire.php`, `inc/`) supprimés de `seance-03/` | Aucun gabarit ne doit accéder à la base ni à `$_GET`/`$_POST`, et les liens doivent éviter `.php` | Toute la logique et les lectures de superglobales restent dans `src/actions.php` ; les gabarits ne reçoivent que des variables préparées et tous les liens passent par `url()` ; bouton « Enregistrer le retour » en POST vers `/prets/{id}/retour` |
-|  | 4 |  |  |  |
+| 23:02 | 3 | Migration complète vers l'architecture : `src/helpers.php` (`e`, `classe_etat`, `url`, `vue` avec `extract`/`ob_start`/`ob_get_clean`, `rediriger` 303, `erreur`, `chemin_courant`) ; `src/actions.php` avec les 6 actions (liste filtrée préparée, détail + historique, formulaire GET/POST validé, transaction prêt, retour par transaction) ; `templates/layout.php`, `accueil.php`, `liste.php`, `detail.php`, `formulaire.php`, `erreur.php` ; `init.php` branché sur `src/config.php` et `src/db.php` ; CSS déplacé dans `public/css/style.css` ; anciens fichiers (`index.php`, `liste.php`, `detail.php`, `formulaire.php`, `inc/`) supprimés de `seance-03/` | Aucun gabarit ne doit accéder à la base ni à `$_GET`/`$_POST`, et les liens doivent éviter `.php` | Toute la logique et les lectures de superglobales restent dans `src/actions.php` ; les gabarits ne reçoivent que des variables préparées et tous les liens passent par `url()` ; bouton « Enregistrer le retour » en POST vers `/prets/{id}/retour` |
+| 23:14 | 4 | Tests du routeur avec `curl -i` après `php init.php` : les 9 requêtes du tableau exécutées ; base réinitialisée après les essais | Comportement attendu de `POST /prets/3/retour` sur un prêt déjà rendu (409) et de `POST /equipements` / `GET /prets/3/retour` (405 et non 404) | Aucun écart entre attendu et obtenu ; `erreur()` arrête bien le script, la route est reconnue par le motif puis la méthode est refusée (405) |
 |  | 5 |  |  |  |
 |  | 6 |  |  |  |
 
@@ -78,15 +78,15 @@ Notez aussi, en trois lignes, les trois défauts de la séance 2 que vous avez r
 
 | Test | Résultat observé | Conforme à l'attendu ? |
 | :---- | :---- | :---- |
-| `GET /` |  |  |
-| `GET /equipements/` |  |  |
-| `GET /equipements/3?q=x` |  |  |
-| `GET /equipements/999` |  |  |
-| `GET /equipements/abc` |  |  |
-| `POST /equipements` |  |  |
-| `GET /prets/3/retour` |  |  |
-| `POST /prets/3/retour` (prêt déjà rendu) |  |  |
-| `GET /index.php` |  |  |
+| `GET /` | 200 — page d'accueil (`Accueil | Prêt de matériel`) | Oui (200 attendu) |
+| `GET /equipements/` | 200 — liste des équipements (barre finale retirée par `rtrim`) | Oui (200 attendu) |
+| `GET /equipements/3?q=x` | 200 — fiche RP-003 (la query string est ignorée par la route) | Oui (200 attendu) |
+| `GET /equipements/999` | 404 — « Cet équipement n'existe pas. » | Oui (404 attendu) |
+| `GET /equipements/abc` | 404 — « Page introuvable. » (aucune route ne correspond) | Oui (404 attendu) |
+| `POST /equipements` | 405 — « Méthode non autorisée pour cette adresse. » | Oui (405 attendu) |
+| `GET /prets/3/retour` | 405 — route prévue uniquement en POST | Oui (405 attendu) |
+| `POST /prets/3/retour` (prêt déjà rendu) | 409 — « Ce prêt a déjà été rendu. » (après un premier POST en 303 vers `/equipements/2`) | Oui (409 attendu) |
+| `GET /index.php` | 404 — « Page introuvable. » (chemin `/index.php` non routé) | Oui (404 attendu) |
 
 ---
 
@@ -122,6 +122,16 @@ Un bloc par échange. Si aucune IA n'est utilisée, écrivez « aucun usage » e
 - **Réponse rejetée ou modifiée, avec la raison** : aucune ; le `(\d+)` était déjà présent dans le code testé et n'a pas été remplacé
 - **Vérification effectuée (documentation, test, relecture du code)** : `php -l` sur `routes.php`, test de `/equipements/3` (capture `3`), `/equipements/abc` (aucune route) et `/prets/12/retour` (capture `12`)
 - **Apprentissage (une phrase, avec vos mots)** : le `+` change le sens du motif : `\d` seul n'accepte qu'un chiffre unique, tandis que `\d+` accepte un ou plusieurs chiffres, ce qui explique pourquoi `/equipements/3` correspond et pourquoi les identifiants à plusieurs chiffres sont aussi gérés.
+
+### Échange n° 3
+
+- **Partie / niveau** : Partie 4 · Niveau 2 — tests du routeur et codes attendus
+- **Essai seul avant le prompt (durée, résultat)** : tests `curl -i` réalisés sur les 9 requêtes ; deux codes interrogés : `POST /equipements` et `GET /prets/3/retour`
+- **Prompt envoyé** : demander l'aide pour comprendre pourquoi `POST /equipements` et `GET /prets/3/retour` répondent 405 et non 404
+- **Réponse retenue (résumé)** : le routeur teste d'abord le motif du chemin (`preg_match`) et marque `$chemin_connu = true` ; si le chemin correspond mais que la méthode diffère, il renvoie **405** (méthode non autorisée). `POST /equipements` correspond au motif `#^/equipements$#` prévu seulement en GET ; `GET /prets/3/retour` correspond au motif `#^/prets/(\d+)/retour$#` prévu seulement en POST. Ce n'est que lorsqu'aucun motif ne correspond que le routeur renvoie 404
+- **Réponse rejetée ou modifiée, avec la raison** : aucune ; les codes obtenus en test étaient déjà conformes (405 pour les deux)
+- **Vérification effectuée (documentation, test, relecture du code)** : `curl -i` sur `POST /equipements` → 405, `GET /prets/3/retour` → 405, `GET /equipements/abc` → 404, `GET /equipements/999` → 404, second `POST /prets/3/retour` → 409 ; lecture de `src/router.php` pour confirmer l'ordre des contrôles
+- **Apprentissage (une phrase, avec vos mots)** : 404 et 405 ne veulent pas dire la même chose : le chemin peut exister dans la table des routes mais refuser la méthode utilisée, et c'est le rôle du routeur de distinguer les deux.
 
 *(Dupliquez le bloc autant de fois que nécessaire.)*
 
