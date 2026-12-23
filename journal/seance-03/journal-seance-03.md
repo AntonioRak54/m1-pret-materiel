@@ -113,6 +113,16 @@ Un bloc par échange. Si aucune IA n'est utilisée, écrivez « aucun usage » e
 
 ### Échange n° 2
 
+- **Partie / niveau** : Partie 2.1 · Niveau 1 (guidé) — table des routes et expressions régulières
+- **Essai seul avant le prompt (durée, résultat)** : écriture du motif avec `(\d+)` dans `#^/equipements/(\d+)$#` et constat que la route fonctionne sur `/equipements/3`
+- **Prompt envoyé** : demander l'aide sur la différence entre `(\d+)` et `(\d)` sans le `+`, et pourquoi `(\d+)` a fonctionné
+- **Réponse retenue (résumé)** : `\d` désigne un chiffre ; sans quantificateur il capture exactement un chiffre, alors que `\d+` capture un ou plusieurs chiffres consécutifs (le `+` signifie « une fois ou plus »). Avec `(\d+)`, `/equipements/3` capture bien `3` et `/equipements/12` capturerait `12`
+- **Réponse rejetée ou modifiée, avec la raison** : aucune ; le `(\d+)` était déjà présent dans le code testé et n'a pas été remplacé
+- **Vérification effectuée (documentation, test, relecture du code)** : `php -l` sur `routes.php`, test de `/equipements/3` (capture `3`), `/equipements/abc` (aucune route) et `/prets/12/retour` (capture `12`)
+- **Apprentissage (une phrase, avec vos mots)** : le `+` change le sens du motif : `\d` seul n'accepte qu'un chiffre unique, tandis que `\d+` accepte un ou plusieurs chiffres, ce qui explique pourquoi `/equipements/3` correspond et pourquoi les identifiants à plusieurs chiffres sont aussi gérés.
+
+### Échange n° 2
+
 - **Partie / niveau** :  
 - **Essai seul avant le prompt (durée, résultat)** :  
 - **Prompt envoyé** :  
