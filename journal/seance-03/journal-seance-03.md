@@ -180,15 +180,28 @@ Message d'erreur copié exactement, avec le fichier et la ligne indiqués.
 
 **1\. Définissez le point d'entrée unique et indiquez le problème de la séance 2 qu'il résout**
 
+Le point d'entrée unique (front controller) est un seul fichier PHP, `public/index.php`, qui reçoit toutes les requêtes et décide, grâce à une table de routes, quelle action exécuter selon la méthode HTTP et le chemin. Il résout le problème de la séance 2 où chaque page (`liste.php`, `detail.php`, `formulaire.php`) était appelée directement et répétait la connexion à la base, l'inclusion du gabarit, l'échappement et les contrôles ; il permet aussi d'avoir des adresses lisibles sans `.php`.
+
 **2\. Pourquoi `public/` est-il le seul dossier exposé par le serveur ?**
+
+Parce que le serveur intégré est lancé avec `php -S localhost:8000 -t public` : `public/` est la racine web, donc seuls les fichiers qui s'y trouvent sont servis ou exécutés. Le code source (`src/`), les gabarits (`templates/`), la configuration et la base (`data/`) restent en dehors et ne sont pas accessibles directement par URL.
 
 **3\. Que contient `$_SERVER['REQUEST_URI']` et comment isole-t-on le chemin ?**
 
+`$_SERVER['REQUEST_URI']` contient le chemin demandé suivi éventuellement de la chaîne de requête (par exemple `/equipements/3?q=cam`). On isole le chemin avec `parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH)`, puis on retire la barre finale avec `rtrim($chemin, '/')` en gardant `/` pour la racine (fonction `chemin_courant()`).
+
 **4\. Quelle différence entre une erreur 404 et une erreur 405 ?**
+
+404 (Not Found) signifie qu'aucun chemin ne correspond à une route : la ressource demandée n'existe pas. 405 (Method Not Allowed) signifie que le chemin existe dans la table des routes mais pas pour la méthode HTTP utilisée (par exemple `POST /equipements` alors que la route est prévue en GET).
 
 **5\. Quel est le rôle de `ob_start()` et `ob_get_clean()` dans la fonction `vue()` ?**
 
+`ob_start()` ouvre une mise en tampon de sortie : le HTML du gabarit est capturé au lieu d'être envoyé directement au navigateur. `ob_get_clean()` récupère ce HTML dans la variable `$contenu` et vide le tampon ; `vue()` peut ensuite l'insérer dans `templates/layout.php` autour du contenu, avec le même en-tête et le même pied de page pour toutes les pages.
+
 **6\. Deux défauts de l'organisation actuelle (fonctions globales, SQL dans les actions...)**
+
+1. Toutes les actions et fonctions d'aide sont des fonctions globales, sans classes ni espaces de noms : leurs noms peuvent entrer en conflit et il n'y a pas de regroupement clair des responsabilités.
+2. Les requêtes SQL, la validation et la logique métier sont mélangées dans `src/actions.php` (par exemple `action_enregistrer` fait à la fois validation, SQL et transaction), ce qui rend le code plus difficile à tester et à maintenir.
 
 ---
 
