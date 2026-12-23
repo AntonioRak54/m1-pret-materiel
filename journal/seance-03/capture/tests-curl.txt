@@ -1,0 +1,56 @@
+### Tests des routes (curl -i) — séance 3
+
+=== GET /
+HTTP/1.1 200 OK
+
+=== GET /equipements/
+HTTP/1.1 200 OK
+
+=== GET /equipements/3?q=x
+HTTP/1.1 200 OK
+
+=== GET /equipements/999
+HTTP/1.1 404 Not Found
+
+=== GET /equipements/abc
+HTTP/1.1 404 Not Found
+
+=== POST /equipements
+HTTP/1.1 405 Method Not Allowed
+
+=== GET /prets/3/retour
+HTTP/1.1 405 Method Not Allowed
+
+=== GET /index.php
+HTTP/1.1 404 Not Found
+
+=== POST /prets/3/retour (prêt en cours)
+HTTP/1.1 303 See Other
+Location: /equipements/2
+
+=== POST /prets/3/retour (prêt déjà rendu)
+HTTP/1.1 409 Conflict
+
+=== Extrait de data/acces.log
+2026-12-23 20:42:34 GET / 200
+2026-12-23 20:42:47 GET / 200
+2026-12-23 20:42:50 GET /equipements 200
+2026-12-23 20:42:53 GET /equipements 200
+2026-12-23 20:42:55 GET /equipements/1 200
+2026-12-23 20:42:57 GET /health 404
+2026-12-23 20:42:58 GET /prets/nouveau 200
+2026-12-23 20:43:01 GET /equipements/999 404
+2026-12-23 20:43:03 GET /equipements/abc 404
+2026-12-23 20:43:06 GET /equipements 200
+2026-12-23 20:43:09 GET /equipements/1 200
+2026-12-23 20:43:11 GET /prets/nouveau 200
+2026-12-23 20:43:13 GET / 200
+2026-12-23 20:43:13 GET /equipements/ 200
+2026-12-23 20:43:13 GET /equipements/3 200
+2026-12-23 20:43:13 GET /equipements/999 404
+2026-12-23 20:43:13 GET /equipements/abc 404
+2026-12-23 20:43:13 POST /equipements 405
+2026-12-23 20:43:13 GET /prets/3/retour 405
+2026-12-23 20:43:13 GET /index.php 404
+2026-12-23 20:43:13 POST /prets/3/retour 303
+2026-12-23 20:43:13 POST /prets/3/retour 409
