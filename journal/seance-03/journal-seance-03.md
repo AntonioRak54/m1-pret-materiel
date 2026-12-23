@@ -40,18 +40,23 @@ Notez aussi, en trois lignes, les trois défauts de la séance 2 que vous avez r
 | Heure | Partie | Actions réalisées | Difficulté rencontrée | Solution trouvée |
 | :---- | :---- | :---- | :---- | :---- |
 | 21:52 | Mise en place | `seance-02/` copié en `seance-03/` sans modifier la séance 2 ; arborescence créée (`public/index.php`, `src/`, `templates/`, `data/`, `.gitignore`, `schema.sql`, `init.php`) | `seance-03/` existait déjà vide, la copie a d'abord créé `seance-03/seance-02/` | Contenu remonté à la racine de `seance-03/` puis dossier imbriqué supprimé |
-|  | 1 |  |  |  |
+| 21:55 | 1 | `public/index.php` créé avec le script d'observation ; serveur lancé avec `php -S 127.0.0.1:8000 -t seance-03/public` ; testé `/`, `/equipements`, `/equipements/3?q=cam`, `/n-importe-quoi` ; `chemin_courant()` complété dans `src/helpers.php` (`parse_url` + `rtrim`) ; `src/config.php` (`RACINE`, `DB_FILE`, `NOM_APPLICATION`) et `src/db.php` (connexion PDO unique via variable `static`) | Aucune | `parse_url` isole le chemin, `rtrim($chemin, '/')` retire la barre finale sauf pour `/` ; `static $pdo` garde une seule connexion par requête (vérifié : deux appels à `connecter()` renvoient la même instance) |
 |  | 2 |  |  |  |
 |  | 3 |  |  |  |
 |  | 4 |  |  |  |
 |  | 5 |  |  |  |
 |  | 6 |  |  |  |
 
+### Partie 1.1 · Observation de la requête
+
+- **Ce qui change selon l'adresse** : le **chemin** (`/`, `/equipements`, `/equipements/3`, `/n-importe-quoi`) et la **chaîne de requête** (`q=cam` uniquement pour `/equipements/3?q=cam`) ; l'**URI** change aussi puisqu'elle contient le chemin et la requête.
+- **Ce qui reste identique** : la **méthode HTTP** (`GET` pour les quatre visites) et le type de réponse (`text/plain`). Quel que soit le chemin, c'est toujours le même fichier `public/index.php` qui est exécuté : c'est le point d'entrée unique.
+
 ### Questions posées par le TP
 
 **Partie 1 : quelle différence de comportement entre `/equipements` et `/equipements/` avant et après `rtrim` ? Pourquoi `public/` est-il passé en racine du serveur plutôt que `seance-03/` ?**
 
-> Réponse :
+> Réponse : sans `rtrim`, `/equipements/` est conservé tel quel et ne correspond pas à la route `/equipements` (deux chemins différents) ; avec `rtrim`, la barre finale est retirée et `/equipements/` devient `/equipements`, tandis que `/` reste `/` grâce au cas particulier. On passe `public/` comme racine du serveur pour que seuls les fichiers de `public/` soient exposés (le point d'entrée `index.php`) : le code source (`src/`), les gabarits (`templates/`), la base (`data/`) et la configuration restent hors de portée du navigateur.
 
 **Partie 2 : que signifie l'opérateur `...` dans `$action(...)` ? Pourquoi distinguer 404 et 405 ? Quel est l'intérêt de convertir les paramètres en entiers à cet endroit ?**
 
@@ -98,13 +103,13 @@ Un bloc par échange. Si aucune IA n'est utilisée, écrivez « aucun usage » e
 
 ### Échange n° 1
 
-- **Partie / niveau** :  
-- **Essai seul avant le prompt (durée, résultat)** :  
-- **Prompt envoyé** :  
-- **Réponse retenue (résumé)** :  
-- **Réponse rejetée ou modifiée, avec la raison** :  
-- **Vérification effectuée (documentation, test, relecture du code)** :  
-- **Apprentissage (une phrase, avec vos mots)** :
+- **Partie / niveau** : Partie 1.3 · Niveau 1 (guidé) — configuration et connexion PDO
+- **Essai seul avant le prompt (durée, résultat)** : reprise de `inc/db.php` de la séance 2 et recherche du bon chemin pour `DB_FILE` dans `seance-03/`
+- **Prompt envoyé** : vérifier la configuration `src/config.php` et la connexion `src/db.php` pour la base SQLite
+- **Réponse retenue (résumé)** : `RACINE` vaut `dirname(__DIR__)` (racine de `seance-03/`), `DB_FILE` vaut `RACINE . '/data/pret.sqlite'`, et `connecter()` garde une seule connexion PDO par requête grâce à `static $pdo`
+- **Réponse rejetée ou modifiée, avec la raison** : première version avec `const RACINE = __DIR__ . '/..'` rejetée après observation : le chemin obtenu contenait `src/../data/pret.sqlite` (mauvaise manipulation de `RACINE` pour construire `DB_FILE`) ; remplacée par `define('RACINE', dirname(__DIR__))` pour obtenir un chemin propre vers `seance-03/data/pret.sqlite`
+- **Vérification effectuée (documentation, test, relecture du code)** : `php -l` sur `config.php` et `db.php`, affichage de `DB_FILE` (`.../seance-03/data/pret.sqlite`), deux appels à `connecter()` renvoient la même instance PDO et la requête `SELECT COUNT(*) FROM equipements` renvoie 4
+- **Apprentissage (une phrase, avec vos mots)** : une constante de chemin mal construite peut pointer vers la mauvaise base ou donner un chemin trompeur ; il faut toujours vérifier le chemin réel avant de tester les requêtes.
 
 ### Échange n° 2
 
