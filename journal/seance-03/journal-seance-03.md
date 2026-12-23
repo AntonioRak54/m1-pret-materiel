@@ -5,10 +5,10 @@
 | **Numéro ETU** | ETU005832 |
 | **Nom et prénom** | RAKOTOMALALA Niriantsoa Serge Antonio |
 | **Date** | 23/12/2026 |
-| **Durée réelle** |  |
+| **Durée réelle** | 2h |
 | **Dépôt public** | https://github.com/AntonioRak54/m1-pret-materiel.git |
 | **Chemin de ce journal** | `journal/seance-03/journal-seance-03.md` |
-| **Dernier commit** |  |
+| **Dernier commit** | Ajout du Dernier commit |
 | **Système et version de PHP** | Manjaro Linux — PHP 8.5.12 (extension `pdo_sqlite` activée via `/etc/php/conf.d/20-sqlite.ini`)  |
 
 ---
