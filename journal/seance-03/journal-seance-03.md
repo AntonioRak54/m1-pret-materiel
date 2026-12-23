@@ -47,7 +47,7 @@ Notez aussi, en trois lignes, les trois défauts de la séance 2 que vous avez r
 | 23:02 | 3 | Migration complète vers l'architecture : `src/helpers.php` (`e`, `classe_etat`, `url`, `vue` avec `extract`/`ob_start`/`ob_get_clean`, `rediriger` 303, `erreur`, `chemin_courant`) ; `src/actions.php` avec les 6 actions (liste filtrée préparée, détail + historique, formulaire GET/POST validé, transaction prêt, retour par transaction) ; `templates/layout.php`, `accueil.php`, `liste.php`, `detail.php`, `formulaire.php`, `erreur.php` ; `init.php` branché sur `src/config.php` et `src/db.php` ; CSS déplacé dans `public/css/style.css` ; anciens fichiers (`index.php`, `liste.php`, `detail.php`, `formulaire.php`, `inc/`) supprimés de `seance-03/` | Aucun gabarit ne doit accéder à la base ni à `$_GET`/`$_POST`, et les liens doivent éviter `.php` | Toute la logique et les lectures de superglobales restent dans `src/actions.php` ; les gabarits ne reçoivent que des variables préparées et tous les liens passent par `url()` ; bouton « Enregistrer le retour » en POST vers `/prets/{id}/retour` |
 | 23:11 | 4 | Tests du routeur avec `curl -i` après `php init.php` : les 9 requêtes du tableau exécutées ; base réinitialisée après les essais | Comportement attendu de `POST /prets/3/retour` sur un prêt déjà rendu (409) et de `POST /equipements` / `GET /prets/3/retour` (405 et non 404) | Aucun écart entre attendu et obtenu ; `erreur()` arrête bien le script, la route est reconnue par le motif puis la méthode est refusée (405) |
 | 23:17 | 5 | Expérience : base déplacée temporairement dans `public/` et `DB_FILE` adapté ; `GET /pret.sqlite` → 200 (fichier SQLite brut) ; `GET /src/db.php`, `/templates/layout.php`, `/data/pret.sqlite` → 404 ; base remise dans `data/` et `DB_FILE` rétabli | Comprendre pourquoi un fichier hors de `public/` n'est pas servi | Le serveur intégré ne sert que ce qui est sous `public/` ; tout le reste passe par le routeur et renvoie 404. Base et configuration vérifiées restaurées (`data/pret.sqlite`, `DB_FILE = RACINE . '/data/pret.sqlite'`) |
-|  | 6 |  |  |  |
+| 23:35 | 6 | Défi C réalisé : journalisation dans `public/index.php` via `register_shutdown_function` (date, méthode, chemin, code HTTP) vers `data/acces.log` ; `data/*.log` ajouté au `.gitignore` | Capturer aussi les réponses qui terminent par `exit` (404, 405, 303) | Utilisation du shutdown function : il s'exécute après `repartir()` même quand `erreur()` ou `rediriger()` fait `exit` ; code récupéré avec `http_response_code()` ; testé sur 200, 404, 405, 303 et 409 |
 
 ### Partie 1.1 · Observation de la requête
 
@@ -143,6 +143,15 @@ Un bloc par échange. Si aucune IA n'est utilisée, écrivez « aucun usage » e
 - **Vérification effectuée (documentation, test, relecture du code)** : `curl` sur `/pret.sqlite` (200, 20 480 octets, en-tête `SQLite format 3`), `/src/db.php`, `/templates/layout.php`, `/data/pret.sqlite` (404) ; contrôle final de `DB_FILE` et de l'emplacement `data/pret.sqlite`
 - **Apprentissage (une phrase, avec vos mots)** : déplacer temporairement un fichier sensible dans `public/` montre concrètement qu'il devient accessible par URL ; la base et la configuration doivent rester hors de la racine web.
 
+### Échange n° 5
+
+- **Partie / niveau** : Partie 6 · Niveau 3 (défi C) — journal d'accès et documentation d'un système d'audit
+- **Essai seul avant le prompt (durée, résultat)** : recherche sur la façon de récupérer le code HTTP final d'une requête PHP et de reproduire un système d'`auditlog` proche de celui utilisé en Java Spring Boot
+- **Prompt envoyé** : demander une documentation d'un système de journalisation/audit en PHP actuel, équivalent à un `auditlog` Spring Boot, avec récupération de la date, de la méthode, du chemin et du code de réponse
+- **Réponse retenue (résumé)** : utiliser `register_shutdown_function` dans `public/index.php`, qui s'exécute à la fin de la requête même après `exit` ; dans le callback, récupérer `date('Y-m-d H:i:s')`, `$_SERVER['REQUEST_METHOD']`, `parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH)` et `http_response_code()`, puis écrire la ligne dans `data/acces.log` avec `file_put_contents(..., FILE_APPEND | LOCK_EX)`
+- **Réponse rejetée ou modifiée, avec la raison** : une journalisation placée uniquement après `repartir()` a été écartée car elle ne s'exécute pas quand `erreur()` ou `rediriger()` font `exit` ; le `register_shutdown_function` couvre 200, 404, 405, 303 et 409
+- **Vérification effectuée (documentation, test, relecture du code)** : `php -l` sur `public/index.php`, tests `curl` sur 10 requêtes (200, 404, 405, 303, 409), relecture des lignes du fichier `data/acces.log`, ajout de `data/*.log` au `.gitignore`, base réinitialisée et fichier de test supprimé
+- **Apprentissage (une phrase, avec vos mots)** : en PHP, une fonction de fin de requête (`register_shutdown_function`) permet de journaliser comme un auditlog Spring Boot, y compris les réponses qui interrompent le script par `exit`.
 
 ---
 
@@ -158,10 +167,12 @@ Message d'erreur copié exactement, avec le fichier et la ligne indiqués.
 
 ## 7\. Défi de niveau 3 (si réalisé)
 
-- **Défi choisi** (A, B, C ou D) :  
-- **Démarche suivie** :  
-- **Résultat** (captures dans `journal/seance-03/captures/`) :  
-- **Limites constatées** :
+- **Défi choisi** (A, B, C ou D) : **C — Journal d'accès**
+- **Démarche suivie** : dans `public/index.php`, enregistrement d'une fonction de fin de requête avec `register_shutdown_function` qui récupère la date (`date('Y-m-d H:i:s')`), la méthode (`$_SERVER['REQUEST_METHOD']`), le chemin (`parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH)`) et le code de réponse (`http_response_code()`), puis ajoute une ligne au format `date méthode chemin code` dans `data/acces.log` avec `file_put_contents(..., FILE_APPEND | LOCK_EX)`. Le dossier `data/` est créé si besoin et `data/*.log` est ignoré par git.
+- **Justification des choix (IA / expérience personnelle)** : j'avais déjà mis en place une journalisation de type `auditlog` dans un projet Java Spring Boot avec le même système de récupération des informations de requête (date, méthode, chemin, code de réponse) et une écriture en ajout dans un fichier ; je reprends ici la même logique en PHP. J'ai choisi `register_shutdown_function` parce que certaines réponses (`erreur()` et `rediriger()`) se terminent par `exit` : la fonction s'exécute quand même et permet de logger les codes 404, 405, 303 et 409, pas seulement les 200.
+- **Résultat** (captures dans `journal/seance-03/captures/`) : après tests, `data/acces.log` contient bien une ligne par requête, par exemple :
+  `2026-12-23 20:19:57 GET / 200`, `... GET /equipements/999 404`, `... POST /equipements 405`, `... POST /prets/3/retour 303`, `... POST /prets/3/retour 409`, `... GET /index.php 404`. Base réinitialisée et journal de test supprimé après vérification.
+- **Limites constatées** : le fichier `data/acces.log` n'est pas encore soumis à rotation et peut grossir indéfiniment ; la chaîne de requête (`?q=...`) et l'adresse IP ne sont pas journalisées ; le fichier doit rester hors de `public/` pour ne pas être téléchargeable.
 
 ---
 
