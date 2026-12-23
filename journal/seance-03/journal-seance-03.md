@@ -170,7 +170,7 @@ Message d'erreur copié exactement, avec le fichier et la ligne indiqués.
 - **Défi choisi** (A, B, C ou D) : **C — Journal d'accès**
 - **Démarche suivie** : dans `public/index.php`, enregistrement d'une fonction de fin de requête avec `register_shutdown_function` qui récupère la date (`date('Y-m-d H:i:s')`), la méthode (`$_SERVER['REQUEST_METHOD']`), le chemin (`parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH)`) et le code de réponse (`http_response_code()`), puis ajoute une ligne au format `date méthode chemin code` dans `data/acces.log` avec `file_put_contents(..., FILE_APPEND | LOCK_EX)`. Le dossier `data/` est créé si besoin et `data/*.log` est ignoré par git.
 - **Justification des choix (IA / expérience personnelle)** : j'avais déjà mis en place une journalisation de type `auditlog` dans un projet Java Spring Boot avec le même système de récupération des informations de requête (date, méthode, chemin, code de réponse) et une écriture en ajout dans un fichier ; je reprends ici la même logique en PHP. J'ai choisi `register_shutdown_function` parce que certaines réponses (`erreur()` et `rediriger()`) se terminent par `exit` : la fonction s'exécute quand même et permet de logger les codes 404, 405, 303 et 409, pas seulement les 200.
-- **Résultat** (captures dans `journal/seance-03/captures/`) : après tests, `data/acces.log` contient bien une ligne par requête, par exemple :
+- **Résultat** (captures dans `journal/seance-03/capture/`) : captures des tests enregistrées (`accueil-1280.png`, `equipements-1280.png`, `equipements-filtre-1280.png`, `detail-1280.png`, `formulaire-1280.png`, `erreur-404-equipement-1280.png`, `erreur-404-route-1280.png`, versions mobiles 360 px, et `tests-curl.txt` avec les codes 200/404/405/303/409 et l'extrait de `data/acces.log`). Après tests, `data/acces.log` contient bien une ligne par requête, par exemple :
   `2026-12-23 20:19:57 GET / 200`, `... GET /equipements/999 404`, `... POST /equipements 405`, `... POST /prets/3/retour 303`, `... POST /prets/3/retour 409`, `... GET /index.php 404`. Base réinitialisée et journal de test supprimé après vérification.
 - **Limites constatées** : le fichier `data/acces.log` n'est pas encore soumis à rotation et peut grossir indéfiniment ; la chaîne de requête (`?q=...`) et l'adresse IP ne sont pas journalisées ; le fichier doit rester hors de `public/` pour ne pas être téléchargeable.
 
@@ -207,31 +207,32 @@ Parce que le serveur intégré est lancé avec `php -S localhost:8000 -t public`
 
 ## 9\. Bilan
 
-- **Une notion maintenant claire** :  
-- **Une notion encore floue** :  
-- **Une ligne de code que je ne saurais pas expliquer** (fichier, ligne) :  
-- **Part du travail assistée par l'IA** (estimation en %) :  
-- **Trois limites de mon code actuel (pour la séance 4\)** : 1\. 2\. 3\.  
+- **Une notion maintenant claire** : le point d'entrée unique et le routage (table de routes, méthode HTTP, chemin, 404/405), avec la séparation actions / gabarits / helpers.
+- **Une notion encore floue** : le fonctionnement exact de `register_shutdown_function` et de `ob_start()`/`ob_get_clean()` dans tous les cas de figure (notamment quand le script se termine par `exit`).
+- **Une ligne de code que je ne saurais pas expliquer** (fichier, ligne) : `seance-03/src/helpers.php` — `extract($donnees, EXTR_SKIP);` dans `vue()`.
+- **Part du travail assistée par l'IA** (estimation en %) : 30 %.
+- **Trois limites de mon code actuel (pour la séance 4\)** : 1\. Les actions et fonctions d'aide sont des fonctions globales, sans classes ni espaces de noms. 2\. Les requêtes SQL sont écrites directement dans `src/actions.php`, au milieu de la logique applicative. 3\. La validation des données et la préparation de l'affichage restent mélangées dans les actions, sans structure orientée objet.
 - **Question à poser en début de séance 4** :
+
 
 ### Niveau perçu après la séance
 
 | Compétence | 1 | 2 | 3 | 4 |
 | :---- | :---- | :---- | :---- | :---- |
-| Lire une requête HTTP (méthode, chemin) | ☐ | ☐ | ☐ | ☐ |
-| Écrire une expression régulière simple | ☐ | ☐ | ☐ | ☐ |
-| Organiser du code en plusieurs fichiers | ☐ | ☐ | ☐ | ☐ |
-| Utiliser les fonctions de mise en tampon (`ob_start`) | ☐ | ☐ | ☐ | ☐ |
-| Notions de sécurité d'un serveur web | ☐ | ☐ | ☐ | ☐ |
+| Lire une requête HTTP (méthode, chemin) | ☐ | ☐ | ☒ | ☐ |
+| Écrire une expression régulière simple | ☐ | ☐ | ☒ | ☐ |
+| Organiser du code en plusieurs fichiers | ☐ | ☐ | ☒ | ☐ |
+| Utiliser les fonctions de mise en tampon (`ob_start`) | ☐ | ☒ | ☐ | ☐ |
+| Notions de sécurité d'un serveur web | ☐ | ☐ | ☒ | ☐ |
 
 ---
 
 ## 10\. Liste de contrôle avant rendu
 
-- [ ] `php init.php` recrée la base et `php -S localhost:8000 -t public` démarre l'application  
-- [ ] Aucun fichier PHP hors de `public/index.php` n'est accessible directement  
-- [ ] Numéro ETU renseigné en tête de journal  
-- [ ] Journal placé dans `journal/seance-03/` du dépôt public  
-- [ ] Captures dans `journal/seance-03/captures/`  
-- [ ] Sources placées dans `seance-03/`, commits poussés  
-- [ ] Tag `seance-03` créé et poussé
+- [x] `php init.php` recrée la base et `php -S localhost:8000 -t public` démarre l'application  
+- [x] Aucun fichier PHP hors de `public/index.php` n'est accessible directement  
+- [x] Numéro ETU renseigné en tête de journal  
+- [x] Journal placé dans `journal/seance-03/` du dépôt public  
+- [x] Captures dans `journal/seance-03/capture/`  
+- [x] Sources placées dans `seance-03/`, commits poussés  
+- [x] Tag `seance-03` créé et poussé
