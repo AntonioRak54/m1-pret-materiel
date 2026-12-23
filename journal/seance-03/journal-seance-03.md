@@ -44,7 +44,7 @@ Notez aussi, en trois lignes, les trois défauts de la séance 2 que vous avez r
 | 22:15 | 2.1 | `src/routes.php` complété : motifs `#^/equipements/(\d+)$#` et `#^/prets/(\d+)/retour$#` ; testé `/equipements/3` (capture `3`), `/equipements/abc` (aucune route), `/prets/12/retour` (capture `12`) | Comprendre le rôle du `+` dans `(\d+)` | `\d` capture un chiffre, `\d+` en capture un ou plusieurs |
 | 22:20 | 2.2 | `src/router.php` complété : `preg_match` pour parcourir les routes, `intval` sur les paramètres capturés, `erreur(405, ...)` si le chemin existe pour une autre méthode, `erreur(404, ...)` sinon | `POST /equipements` affichait à la fois 405 et 404 car `erreur()` ne stoppait pas le script | Ajout de `exit;` dans `erreur()` après l'affichage ; `php -l` OK |
 | 22:34 | 2.3 | `src/actions.php` créé avec les actions provisoires ; `public/index.php` inclut `config.php`, `db.php`, `helpers.php`, `actions.php`, `router.php`, charge `routes.php` et appelle `repartir($_SERVER['REQUEST_METHOD'], chemin_courant(), $routes)` | Aucune | Tests `curl` : `/` → `action_accueil`, `/equipements` → `action_liste`, `/equipements/3` → `action_detail : 3`, `/equipements/abc` → 404, `/prets/nouveau` → `action_formulaire`, `POST /equipements` → 405 seul, `POST /prets/12/retour` → `action_retour : 12` |
-|  | 3 |  |  |  |
+| 23:10 | 3 | Migration complète vers l'architecture : `src/helpers.php` (`e`, `classe_etat`, `url`, `vue` avec `extract`/`ob_start`/`ob_get_clean`, `rediriger` 303, `erreur`, `chemin_courant`) ; `src/actions.php` avec les 6 actions (liste filtrée préparée, détail + historique, formulaire GET/POST validé, transaction prêt, retour par transaction) ; `templates/layout.php`, `accueil.php`, `liste.php`, `detail.php`, `formulaire.php`, `erreur.php` ; `init.php` branché sur `src/config.php` et `src/db.php` ; CSS déplacé dans `public/css/style.css` ; anciens fichiers (`index.php`, `liste.php`, `detail.php`, `formulaire.php`, `inc/`) supprimés de `seance-03/` | Aucun gabarit ne doit accéder à la base ni à `$_GET`/`$_POST`, et les liens doivent éviter `.php` | Toute la logique et les lectures de superglobales restent dans `src/actions.php` ; les gabarits ne reçoivent que des variables préparées et tous les liens passent par `url()` ; bouton « Enregistrer le retour » en POST vers `/prets/{id}/retour` |
 |  | 4 |  |  |  |
 |  | 5 |  |  |  |
 |  | 6 |  |  |  |
@@ -66,7 +66,7 @@ Notez aussi, en trois lignes, les trois défauts de la séance 2 que vous avez r
 
 **Partie 3 : combien de fichiers PHP sont accessibles directement depuis le navigateur ? Que contenait chaque ancienne page que vous avez désormais écrit une seule fois ?**
 
-> Réponse :
+> Réponse : un seul fichier PHP est accessible directement depuis le navigateur : `public/index.php` (le point d'entrée unique). Chaque ancienne page dupliquait l'en-tête, la navigation et le pied de page (désormais une seule fois dans `templates/layout.php`), la connexion à la base et les fonctions d'aide (`src/db.php`, `src/helpers.php`), ainsi que la structure de validation et d'affichage ; tout cela est maintenant écrit une seule fois, les pages n'étant plus que des gabarits alimentés par les actions.
 
 **Partie 5 : quelle règle d'architecture déduisez-vous pour les fichiers de configuration, les mots de passe et les bases de données ?**
 
