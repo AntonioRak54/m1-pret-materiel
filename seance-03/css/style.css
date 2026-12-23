@@ -1,0 +1,45 @@
+/* Défi B — Charte ITU : surcharge des variables CSS Bootstrap 5.3 */
+:root {
+  /* Bleu ITU : couleur primaire */
+  --bs-primary: #222E76;
+  --bs-primary-rgb: 34, 46, 118;
+
+  /* Vert ITU : couleur secondaire / succès */
+  --bs-secondary: #76B729;
+  --bs-secondary-rgb: 118, 183, 41;
+  --bs-success: #76B729;
+  --bs-success-rgb: 118, 183, 41;
+
+  /* Liens dans la teinte primaire */
+  --bs-link-color: #222E76;
+  --bs-link-color-rgb: 34, 46, 118;
+  --bs-link-hover-color: #1B255E;
+  --bs-link-hover-color-rgb: 27, 37, 94;
+}
+
+/* Les boutons Bootstrap ont leurs propres variables : on les réaligne sur la charte */
+.btn-primary {
+  --bs-btn-bg: var(--bs-primary);
+  --bs-btn-border-color: var(--bs-primary);
+  --bs-btn-hover-bg: #1B255E;
+  --bs-btn-hover-border-color: #182152;
+  --bs-btn-focus-shadow-rgb: var(--bs-primary-rgb);
+  --bs-btn-active-bg: #182152;
+  --bs-btn-active-border-color: #151D4A;
+  --bs-btn-disabled-bg: var(--bs-primary);
+  --bs-btn-disabled-border-color: var(--bs-primary);
+}
+
+.btn-outline-primary {
+  --bs-btn-color: var(--bs-primary);
+  --bs-btn-border-color: var(--bs-primary);
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: var(--bs-primary);
+  --bs-btn-hover-border-color: var(--bs-primary);
+  --bs-btn-focus-shadow-rgb: var(--bs-primary-rgb);
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: #1B255E;
+  --bs-btn-active-border-color: #182152;
+  --bs-btn-disabled-color: var(--bs-primary);
+  --bs-btn-disabled-border-color: var(--bs-primary);
+}

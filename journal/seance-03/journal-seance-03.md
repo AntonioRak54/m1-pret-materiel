@@ -2,14 +2,14 @@
 
 |  |  |
 | :---- | :---- |
-| **Numéro ETU** |  |
-| **Nom et prénom** |  |
-| **Date** |  |
+| **Numéro ETU** | ETU005832 |
+| **Nom et prénom** | RAKOTOMALALA Niriantsoa Serge Antonio |
+| **Date** | 23/12/2026 |
 | **Durée réelle** |  |
-| **Dépôt public** |  |
+| **Dépôt public** | https://github.com/AntonioRak54/m1-pret-materiel.git |
 | **Chemin de ce journal** | `journal/seance-03/journal-seance-03.md` |
 | **Dernier commit** |  |
-| **Système et version de PHP** |  |
+| **Système et version de PHP** | Manjaro Linux — PHP 8.5.12 (extension `pdo_sqlite` activée via `/etc/php/conf.d/20-sqlite.ini`)  |
 
 ---
 
@@ -19,13 +19,19 @@ Auto-évaluation de départ : cochez le niveau perçu, de 1 (jamais fait) à 4 (
 
 | Compétence | 1 | 2 | 3 | 4 |
 | :---- | :---- | :---- | :---- | :---- |
-| Lire une requête HTTP (méthode, chemin) | ☐ | ☐ | ☐ | ☐ |
-| Écrire une expression régulière simple | ☐ | ☐ | ☐ | ☐ |
-| Organiser du code en plusieurs fichiers | ☐ | ☐ | ☐ | ☐ |
-| Utiliser les fonctions de mise en tampon (`ob_start`) | ☐ | ☐ | ☐ | ☐ |
-| Notions de sécurité d'un serveur web | ☐ | ☐ | ☐ | ☐ |
+| Lire une requête HTTP (méthode, chemin) | ☐ | ☐ | ☒ | ☐ |
+| Écrire une expression régulière simple | ☐ | ☒ | ☐ | ☐ |
+| Organiser du code en plusieurs fichiers | ☐ | ☐ | ☒ | ☐ |
+| Utiliser les fonctions de mise en tampon (`ob_start`) | ☒ | ☐ | ☐ | ☐ |
+| Notions de sécurité d'un serveur web | ☐ | ☒ | ☐ | ☐ |
 
 Notez aussi, en trois lignes, les trois défauts de la séance 2 que vous avez repérés à la fin du TP précédent.
+
+1. Le SQL, la logique PHP et le HTML sont mélangés dans chaque page (une page = un fichier).
+2. Les variables partagées entre les includes sont globales et implicites (risque d'écrasement ou d'oubli).
+3. La même structure de validation et de requêtes est répétée dans plusieurs pages.
+
+**Comparaison avec l'état actuel du code** : ces trois défauts sont toujours présents dans `seance-02/` (et dans la copie initiale de `seance-03/`) : chaque page (`index.php`, `liste.php`, `detail.php`, `formulaire.php`) mélange SQL, logique et HTML, transmet `$titrePage` et `$pageActive` par portée globale aux includes, et répète la connexion, la validation et les requêtes. La réorganisation de la séance 3 vise précisément à les corriger (point d'entrée unique, actions, gabarits et helpers séparés).
 
 ---
 
@@ -33,6 +39,7 @@ Notez aussi, en trois lignes, les trois défauts de la séance 2 que vous avez r
 
 | Heure | Partie | Actions réalisées | Difficulté rencontrée | Solution trouvée |
 | :---- | :---- | :---- | :---- | :---- |
+| 21:52 | Mise en place | `seance-02/` copié en `seance-03/` sans modifier la séance 2 ; arborescence créée (`public/index.php`, `src/`, `templates/`, `data/`, `.gitignore`, `schema.sql`, `init.php`) | `seance-03/` existait déjà vide, la copie a d'abord créé `seance-03/seance-02/` | Contenu remonté à la racine de `seance-03/` puis dossier imbriqué supprimé |
 |  | 1 |  |  |  |
 |  | 2 |  |  |  |
 |  | 3 |  |  |  |
